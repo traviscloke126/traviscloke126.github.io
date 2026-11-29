@@ -720,6 +720,12 @@ a{color:inherit}
 .laanc .btns a,.laanc .btns button{display:inline-block;text-decoration:none;padding:9px 14px;font-size:14px;border-radius:8px;border:1px solid var(--line);color:var(--ink);background:transparent;line-height:1.3}
 .laanc .btns a.go{background:var(--gold);border-color:var(--gold);color:#1b1300;font-weight:600}
 .laanc .fine{font-size:12px;color:var(--muted);margin:8px 0 0}
+#locMsg{border-left:4px solid var(--warn);padding:8px 10px;margin:10px 0 0;background:color-mix(in srgb,var(--warn) 10%,transparent);font-size:14px}
+#locMsg p{margin:0}
+#locMsg details{margin-top:6px}
+#locMsg ul{margin:6px 0 0;padding-left:18px;font-size:13px;color:var(--muted)}
+#locMsg li{margin:4px 0}
+#locMsg li b{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -734,6 +740,17 @@ a{color:inherit}
         <button type="button" class="ghost" id="mapLayer">Street map</button>
         <span class="note" id="mapHint">Or tap the map to drop the pin. Drag the pin to fine-tune it.</span>
       </div>
+    </div>
+    <div id="locMsg" role="status" hidden>
+      <p id="locLead"></p>
+      <details id="locHow" hidden>
+        <summary>How to turn location on</summary>
+        <ul>
+          <li><b>iPhone:</b> Settings &gt; Privacy &amp; Security &gt; Location Services &gt; Safari Websites &gt; While Using. Then in Safari tap <b>aA</b> &gt; Website Settings &gt; Location &gt; Allow.</li>
+          <li><b>Android (Chrome):</b> tap the lock icon by the address &gt; Permissions &gt; Location &gt; Allow.</li>
+          <li><b>Opened from Facebook:</b> tap the three dots and open the page in Safari or Chrome. Facebook's built-in browser often blocks location.</li>
+        </ul>
+      </details>
     </div>
     <div class="row">
       <div><label for="mid">Mission ID (optional)</label><input id="mid" type="text"></div>
@@ -1685,16 +1702,40 @@ const PinMap = (() => {
   return { set(lat, lon) { place([lat, lon], true); } };
 })();
 
+// plain guidance when "Use my location" fails; shown right under the map so the next step is in view
+function locHelp(lead, showHow) {
+  $('status').textContent = '';
+  $('locLead').textContent = lead;
+  $('locHow').hidden = !showHow; $('locHow').open = false;
+  $('locMsg').hidden = false;
+  const wrap = $('mapWrap'), box = $('map');
+  if (wrap && !wrap.hidden && box) {
+    wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    try { box.focus({ preventScroll: true }); } catch (e) {}
+  } else $('locMsg').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function clearLocHelp() { $('locMsg').hidden = true; }
+$('loc').addEventListener('input', clearLocHelp);
+if ($('map')) $('map').addEventListener('click', clearLocHelp);
 $('here').onclick = () => {
-  if (!navigator.geolocation) { $('status').textContent = 'Location is not available in this browser.'; return; }
+  clearLocHelp();
+  const hasMap = $('mapWrap') && !$('mapWrap').hidden;
+  const tapOr = hasMap ? 'Tap the map to drop the pin, or paste coordinates.' : 'Paste coordinates instead.';
+  const orNext = hasMap ? 'tap the map to drop the pin.' : 'paste coordinates.';
+  if (!navigator.geolocation) { locHelp('This browser cannot share your location. ' + tapOr, false); return; }
   $('status').textContent = 'Getting your location...';
   navigator.geolocation.getCurrentPosition(
-    (pos) => { $('loc').value = pos.coords.latitude.toFixed(5) + ', ' + pos.coords.longitude.toFixed(5); $('status').textContent = ''; PinMap.set(pos.coords.latitude, pos.coords.longitude); },
-    (err) => { $('status').textContent = 'Could not get location (' + err.message + '). Paste coordinates instead.'; },
+    (pos) => { $('loc').value = pos.coords.latitude.toFixed(5) + ', ' + pos.coords.longitude.toFixed(5); $('status').textContent = ''; clearLocHelp(); PinMap.set(pos.coords.latitude, pos.coords.longitude); },
+    (err) => {
+      if (err && err.code === 1) locHelp('Location is blocked for this page. ' + tapOr, true);
+      else if (err && err.code === 3) locHelp('Getting your location took too long. Try again, or ' + orNext, false);
+      else locHelp('Your phone could not get a location fix. Try again, or ' + orNext, false);
+    },
     { enableHighAccuracy: true, timeout: 15000 });
 };
 
 $('go').onclick = async () => {
+  clearLocHelp();
   const p = SiteBrief.parseCoords($('loc').value);
   if (!p) { $('status').textContent = 'I could not read coordinates from that. Try "38.12, -98.03" or a Google Maps link with the pin in it.'; return; }
   $('loc').value = p.lat.toFixed(5) + ', ' + p.lon.toFixed(5);

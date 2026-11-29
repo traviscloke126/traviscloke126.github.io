@@ -712,6 +712,14 @@ a{color:inherit}
 .pinicon{background:none;border:0}
 .leaflet-container{font:12px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .brief-link{font-weight:600}
+.laanc{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:10px 0}
+.laanc-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.laanc-head span{color:var(--muted);font-size:14px}
+.laanc .note{margin:6px 0 0}
+.laanc .btns{margin-top:10px}
+.laanc .btns a,.laanc .btns button{display:inline-block;text-decoration:none;padding:9px 14px;font-size:14px;border-radius:8px;border:1px solid var(--line);color:var(--ink);background:transparent;line-height:1.3}
+.laanc .btns a.go{background:var(--gold);border-color:var(--gold);color:#1b1300;font-weight:600}
+.laanc .fine{font-size:12px;color:var(--muted);margin:8px 0 0}
 </style>
 </head>
 <body>
@@ -744,6 +752,12 @@ a{color:inherit}
 
   <div class="card" id="result" hidden>
     <div id="warns"></div>
+    <div id="laanc" class="laanc" hidden>
+      <div class="laanc-head"><b id="laancTitle">Request LAANC</b><span id="laancCeil"></span></div>
+      <p class="note" id="laancNote"></p>
+      <div class="btns" id="laancBtns"></div>
+      <p class="fine">Planning check only, not an FAA authorization. Confirm the grid and get approval in the app before you fly.</p>
+    </div>
     <table id="brief"></table>
     <div class="btns">
       <button class="primary" id="dlSS">Download Site Survey</button>
@@ -1142,6 +1156,16 @@ a{color:inherit}
       }
     }
     out.airspacePlain = plain;
+    // LAANC request row on screen: which way to ask for airspace access at this pin
+    {
+      const eAglLow = eFloors.filter((e) => e.agl).map((e) => e.ft).sort((x, y) => x - y)[0];
+      const apt = laancTxt ? (laancTxt.match(/\(([^)]+)\)$/) || [])[1] || null : null;
+      if (!asKnown) out.laanc = { mode: 'unknown' };
+      else if (noLaanc) out.laanc = { mode: 'dronezone', why: noLaancWhy };
+      else if (controlled) out.laanc = { mode: 'laanc', ceil: gridCeil, airport: apt };
+      else if (eAglLow != null && eAglLow <= 400) out.laanc = { mode: 'above', above: eAglLow };
+      else out.laanc = { mode: 'none' };
+    }
     const asNotes = ['Class ' + surfaceClass + ' at surface' + (controlledName ? ' (' + titleCase(controlledName) + ')' : '')]
       .concat(floors.length ? [floors.join('; ')] : []).concat(laancTxt ? [laancTxt] : [])
       .concat(restrictions.length ? restrictions : ['No SUA/NDA/prohibited areas mapped']);
@@ -1685,12 +1709,61 @@ $('go').onclick = async () => {
     $('warns').innerHTML = last.warnings.map((w) => '<div class="warn">' + esc(w) + '</div>').join('');
     $('brief').innerHTML = last.page.lines.map(([k, v]) => '<tr><td>' + esc(k) + '</td><td>' + (k === 'Map' && v === last.mapUrl
       ? '<a class="brief-link" href="' + esc(v) + '" target="_blank" rel="noopener">Open the pin in Google Maps</a>' : esc(v)) + '</td></tr>').join('');
+    showLaanc(last.laanc, p);
     $('result').hidden = false;
   } catch (e) {
     $('status').textContent = 'Something went wrong: ' + e.message;
   }
   $('go').disabled = false;
 };
+
+// Main FAA-approved LAANC apps (FAA list: faa.gov/uas/getting_started/laanc). None take a location from a link.
+const LAANC_APPS = [['Aloft', 'https://www.aloft.ai/download/'], ['AirHub (Airspace Link)', 'https://portal.airspacelink.com/'], ['Wing OpenSky', 'https://wing.com/opensky/']];
+const LAANC_ALL = 'https://www.faa.gov/uas/getting_started/laanc';
+const DRONEZONE = 'https://faadronezone.faa.gov/';
+function linkBtn(label, url, go) { return '<a' + (go ? ' class="go"' : '') + ' href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(label) + '</a>'; }
+function showLaanc(l, p) {
+  const box = $('laanc');
+  if (!l || l.mode === 'none') { box.hidden = true; return; }
+  const coords = p.lat.toFixed(5) + ', ' + p.lon.toFixed(5);
+  let title = 'Request LAANC', ceil = '', note = '', btns = '';
+  const apps = LAANC_APPS.map(([n, u], i) => linkBtn(n, u, i === 0)).join('') + linkBtn('All FAA-approved apps', LAANC_ALL);
+  if (l.mode === 'dronezone') {
+    title = 'LAANC not available here';
+    ceil = l.why === '0 ft grid' ? 'Grid is 0 ft' : 'No grid at this pin';
+    note = 'Request an airspace authorization in FAA DroneZone instead, and apply well ahead of the flight.';
+    btns = linkBtn('Open FAA DroneZone', DRONEZONE, true);
+  } else if (l.mode === 'laanc') {
+    ceil = l.ceil != null ? 'Grid allows up to ' + l.ceil.toLocaleString('en-US') + ' ft' + (l.airport ? ' (' + l.airport + ')' : '') : 'Grid lookup failed, so check the ceiling in the app';
+    note = 'These apps can\'t take the pin from a link. Copy the coordinates, then paste them in the app.';
+    btns = apps;
+  } else if (l.mode === 'above') {
+    ceil = 'Only above ' + l.above.toLocaleString('en-US') + ' ft AGL';
+    note = 'Class E starts at ' + l.above.toLocaleString('en-US') + ' ft here. Below that, no LAANC is needed. To fly higher, copy the coordinates and request it in one of these apps.';
+    btns = apps;
+  } else {
+    title = 'LAANC: check the airspace';
+    note = 'The airspace lookup failed. If the pin is in controlled airspace, request LAANC in one of these apps.';
+    btns = apps;
+  }
+  $('laancTitle').textContent = title;
+  $('laancCeil').textContent = ceil;
+  $('laancNote').textContent = note;
+  $('laancBtns').innerHTML = btns + '<button type="button" id="copyCoords">Copy coordinates</button>';
+  const cb = $('copyCoords');
+  cb.onclick = () => copyText(coords).then((ok) => {
+    cb.textContent = ok ? 'Copied ' + coords : 'Copy failed: ' + coords;
+    clearTimeout(cb._t); cb._t = setTimeout(() => { cb.textContent = 'Copy coordinates'; }, 2500);
+  });
+  box.hidden = false;
+}
+async function copyText(t) {
+  try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(t); return true; } } catch (e) {}
+  try {
+    const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok;
+  } catch (e) { return false; }
+}
 
 async function download(kind) {
   if (!last) return;

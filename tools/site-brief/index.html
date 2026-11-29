@@ -72,7 +72,7 @@ a{color:inherit}
       <button class="primary" id="dlSS">Download Site Survey</button>
       <button class="ghost" id="dlFRA">Download Risk Assessment</button>
     </div>
-    <p class="note">Both PDFs stay fillable. Hazard rows are only marked Present when a map shows one; Clear is never pre-ticked. TFRs within 30 mi come from the FAA's public list at <a href="https://tfr.faa.gov/" target="_blank" rel="noopener">tfr.faa.gov</a>. NOTAMs are not checked here. LAANC or 1800wxbrief.com remain the official source: check them on the day, before launch.</p>
+    <p class="note">Both PDFs stay fillable. Hazard rows are only marked Present when a map shows one; Clear is never pre-ticked. TFRs within 30 mi come from the FAA's public list at <a href="https://tfr.faa.gov/" target="_blank" rel="noopener">tfr.faa.gov</a>. NOTAMs are not checked here. This is a planning snapshot only: get LAANC authorization and an official TFR/NOTAM check from an FAA-approved app or 1800wxbrief.com before flight.</p>
   </div>
 
   <div class="card">
@@ -389,7 +389,7 @@ a{color:inherit}
     } else out.warnings.push('Weather service lookup failed, so county, sun times and forecast are blank.');
 
     // --- airspace ---
-    let surfaceClass = 'G', floors = [], controlledName = null;
+    let surfaceClass = 'G', floors = [], eFloors = [], controlledName = null;
     if (ok(data.airspace)) {
       for (const f of data.airspace.features || []) {
         const a = f.attributes;
@@ -398,16 +398,21 @@ a{color:inherit}
         const lt = a.LOCAL_TYPE || '';
         const isSurfaceE = /CLASS_E[234]/.test(lt);
         if (surf && (/[BCD]/.test(a.CLASS) || isSurfaceE)) { surfaceClass = isSurfaceE ? 'E (surface)' : a.CLASS; controlledName = a.NAME; }
-        else if (a.CLASS !== 'A') floors.push(titleCase(a.NAME) + ' floor ' + lower + ' ft ' + (a.LOWER_CODE === 'SFC' ? 'AGL' : a.LOWER_CODE));
+        else if (a.CLASS !== 'A') {
+          floors.push(titleCase(a.NAME) + ' floor ' + lower + ' ft ' + (a.LOWER_CODE === 'SFC' ? 'AGL' : a.LOWER_CODE));
+          if (a.CLASS === 'E' && lower > 0) eFloors.push({ ft: lower, agl: a.LOWER_CODE === 'SFC' });
+        }
       }
       out.sources.push('FAA Class Airspace');
     } else out.warnings.push('FAA airspace lookup failed. Check airspace by hand.');
 
-    let laancTxt = '';
+    let laancTxt = '', gridCeil = null;
     if (ok(data.laanc) && (data.laanc.features || []).length) {
-      const a = data.laanc.features[0].attributes;
+      // lowest grid ceiling at the pin wins if cells overlap
+      const a = data.laanc.features.map((f) => f.attributes).sort((x, y) => (+x.CEILING) - (+y.CEILING))[0];
+      gridCeil = +a.CEILING;
       laancTxt = 'LAANC grid ' + a.CEILING + ' ft (' + (a.APT1_ICAO || a.APT1_FAAID) + ')';
-      if (surfaceClass === 'G') surfaceClass = a.AIRSPACE_1 || 'controlled';
+      if (surfaceClass === 'G') surfaceClass = String(a.AIRSPACE_1 || 'controlled').replace(/^class\s+/i, '');
       out.sources.push('FAA UAS Facility Map');
     }
     const restrictions = [];
@@ -415,21 +420,51 @@ a{color:inherit}
     named(data.sua, 'SUA'); named(data.nda, 'National defense airspace'); named(data.prohibited, 'Prohibited'); named(data.nsufr, 'UAS security restriction');
 
     const controlled = surfaceClass !== 'G';
-    if (!ok(data.airspace) && !(ok(data.laanc) && (data.laanc.features || []).length)) {
+    const asKnown = ok(data.airspace) || (ok(data.laanc) && (data.laanc.features || []).length);
+    // No LAANC: a 0 ft grid, or controlled surface airspace with no grid cell returned
+    const noLaanc = controlled && (gridCeil === 0 || (gridCeil == null && ok(data.laanc)));
+    const noLaancWhy = gridCeil === 0 ? '0 ft grid' : 'no grid';
+    if (!asKnown) {
       out.fra.FRA_LaancAuth = 'Check airspace';
     } else if (controlled) {
       out.check.SS_AirspaceClass_ControlledLaanc = true;
-      out.fra.FRA_LaancAuth = 'Required (' + surfaceClass + '); ' + (laancTxt || 'check LAANC');
+      out.fra.FRA_LaancAuth = noLaanc ? 'No LAANC: DroneZone'
+        : 'Required (' + surfaceClass + '); ' + (laancTxt || 'check LAANC');
     } else {
       out.check.SS_AirspaceClass_ClassG = true;
       out.fra.FRA_LaancAuth = 'Not required (Class G)';
     }
+    if (noLaanc) {
+      out.warnings.push('LAANC not available here (' + noLaancWhy + '). Needs FAA DroneZone authorization before flight.');
+      out.fra.FRA_Notes = 'LAANC not available here (' + noLaancWhy + '). Needs FAA DroneZone authorization before flight.';
+    }
+
+    // plain-English airspace line, from the surface class and the lowest Class E floor
+    let plain = '';
+    if (asKnown) {
+      const fmtFt = (n) => n.toLocaleString('en-US');
+      if (controlled) {
+        const who = controlledName ? ' (' + titleCase(controlledName) + ')' : '';
+        if (noLaanc) plain = 'Controlled from the surface' + who + ': LAANC not available here (' + noLaancWhy + '). Needs FAA DroneZone authorization to fly.';
+        else if (gridCeil != null) plain = 'Controlled from the surface' + who + ': LAANC needed up to the ' + fmtFt(gridCeil) + ' ft grid ceiling.';
+        else plain = 'Controlled from the surface' + who + ': LAANC needed. Grid lookup failed, so check the ceiling in your LAANC app.';
+      } else {
+        const eAgl = eFloors.filter((e) => e.agl).map((e) => e.ft).sort((x, y) => x - y)[0];
+        const eMsl = eFloors.filter((e) => !e.agl).map((e) => e.ft).sort((x, y) => x - y)[0];
+        if (eAgl != null && eAgl <= 400) plain = 'Class G at the surface up to ' + fmtFt(eAgl) + ' ft AGL, then Class E: LAANC needed above ' + fmtFt(eAgl) + ' ft.';
+        else if (eAgl != null) plain = 'Class G at the surface up to ' + fmtFt(eAgl) + ' ft AGL: no LAANC needed below 400 ft.';
+        else if (eMsl != null) plain = 'Class G at the surface; Class E starts at ' + fmtFt(eMsl) + ' ft MSL: no LAANC needed below 400 ft AGL.';
+        else plain = 'Class G at the surface, no Class E floor mapped here: no LAANC needed below 400 ft.';
+      }
+    }
+    out.airspacePlain = plain;
     const asNotes = ['Class ' + surfaceClass + ' at surface' + (controlledName ? ' (' + titleCase(controlledName) + ')' : '')]
       .concat(floors.length ? [floors.join('; ')] : []).concat(laancTxt ? [laancTxt] : [])
       .concat(restrictions.length ? restrictions : ['No SUA/NDA/prohibited areas mapped']);
     if (restrictions.length) out.text.SS_AirspaceClass_Notes = 'See brief p.3';
     out.airspaceLine = asNotes.join('. ');
     out.brief.push(['Airspace', ok(data.airspace) ? asNotes.join('. ') : 'Lookup failed. Check by hand.']);
+    if (plain) out.brief.push(['In plain English', plain]);
     if (restrictions.length) out.warnings.push('Restricted airspace at this pin: ' + restrictions.join('; '));
 
     // --- TFRs (FAA list via the Apex relay) ---
@@ -637,13 +672,20 @@ a{color:inherit}
     out.deskNote = 'Desk brief ' + stamp + ' from ' + coordStr + ': ' + (out.near ? out.near + '. ' : '') +
       (out.sun ? out.sun + '. ' : '') + 'Auto-filled from public data (' + uniq(out.sources).join(', ') +
       '). Hazard rows only marked Present when mapped; verify every row on site.';
-    out.fraNote = 'Pre-filled ' + stamp + ' from public data. Weather, LAANC and scores are suggestions; re-check live weather, TFRs and NOTAMs on the day.';
-    const official = 'LAANC or 1800wxbrief.com remain the official source. Re-check TFRs and NOTAMs on the day, before launch.';
+    out.fraNote = 'Planning snapshot, pre-filled ' + stamp + ' from public data. Weather, LAANC and scores are suggestions; re-check live weather, TFRs and NOTAMs on the day.';
+    const official = 'Planning snapshot only. Get LAANC authorization and an official TFR/NOTAM check from an FAA-approved app or 1800wxbrief.com before flight.';
+    // future-date banner
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(now));
+    out.future = !!(opts.flightDate && opts.flightDate > today);
+    if (out.future) {
+      out.banner = 'Future planning brief. TFRs can be issued with less than a day\'s notice; re-check on the day.';
+      out.warnings.unshift(out.banner);
+    }
     out.sources = uniq(out.sources);
     out.page = { title: 'Desk Brief (auto) for ' + coordStr, lines: [['Pulled', stamp + (opts.flightDate ? '; forecast for flight date ' + out.text.SS_FlightDate1 : '')]]
       .concat(out.county ? [['County', out.county]] : []).concat(out.brief)
       .concat(out.warnings.length ? [['Warnings', out.warnings.join(' ')]] : [])
-      .concat([['Sources', out.sources.join(', ')], ['Official check', official], ['Not checked', 'NOTAMs, nationwide security NOTAMs (stadiums, critical sites), parcel owner and ID, livestock, people, ground surface, hidden hazards, neighbor consent. Hazard rows on page 1 are only marked Present when a map shows one; Clear is never pre-ticked. Verify every row on site.']]) };
+      .concat([['Sources', out.sources.join(', ')], ['Planning snapshot', official], ['Not checked', 'NOTAMs, nationwide security NOTAMs (stadiums, critical sites), parcel owner and ID, livestock, people, ground surface, hidden hazards, neighbor consent. Hazard rows on page 1 are only marked Present when a map shows one; Clear is never pre-ticked. Verify every row on site.']]) };
     return out;
   }
 

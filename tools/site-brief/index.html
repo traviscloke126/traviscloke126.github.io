@@ -72,7 +72,7 @@ a{color:inherit}
       <button class="primary" id="dlSS">Download Site Survey</button>
       <button class="ghost" id="dlFRA">Download Risk Assessment</button>
     </div>
-    <p class="note">Both PDFs stay fillable. Hazard rows are only marked Present when a map shows one; Clear is never pre-ticked. Live TFRs and NOTAMs are not checked here: check <a href="https://tfr.faa.gov/" target="_blank" rel="noopener">tfr.faa.gov</a> and your LAANC app on the day.</p>
+    <p class="note">Both PDFs stay fillable. Hazard rows are only marked Present when a map shows one; Clear is never pre-ticked. TFRs within 30 mi come from the FAA's public list at <a href="https://tfr.faa.gov/" target="_blank" rel="noopener">tfr.faa.gov</a>. NOTAMs are not checked here. LAANC or 1800wxbrief.com remain the official source: check them on the day, before launch.</p>
   </div>
 
   <div class="card">
@@ -109,6 +109,9 @@ a{color:inherit}
   'use strict';
 
   const FAA = 'https://services6.arcgis.com/ssFJjBXIUyZDrSYZ/arcgis/rest/services/';
+  // Apex Vector's own Cloudflare Worker that relays the FAA TFR list (the FAA site blocks calls from web pages)
+  const TFR_RELAY = 'https://apex-tfr.curly-star-8826.workers.dev/tfr';
+  const TFR_RADIUS_MI = 30;
 
   // ---------- coordinates ----------
   function dmsToDec(d, m, s, hemi) {
@@ -208,6 +211,7 @@ a{color:inherit}
       nsufr: arcPointQuery('Part_Time_National_Security_UAS_Flight_Restrictions', p),
       stadiums: arcPointQuery('Stadiums', p, { distanceMi: 3, geom: true }),
       kp: 'https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json',
+      tfr: TFR_RELAY + '?lat=' + p.lat.toFixed(5) + '&lon=' + p.lon.toFixed(5) + '&r=' + TFR_RADIUS_MI,
       overpass: 'https://overpass-api.de/api/interpreter',
       // public mirrors tried in order when the main server is busy or slow
       overpassMirrors: ['https://overpass-api.de/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass.private.coffee/api/interpreter'],
@@ -281,6 +285,64 @@ a{color:inherit}
   }
   function mdy(ms, tz) {
     return new Intl.DateTimeFormat('en-US', { timeZone: tz, month: '2-digit', day: '2-digit', year: 'numeric' }).format(new Date(ms));
+  }
+  function fmtWhen(ms, tz) {
+    return new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short', month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }).format(new Date(ms));
+  }
+
+  // TFRs from the Apex relay. Times come in UTC and are shown in the pin's time zone.
+  // Flight date set: judged against the flight hour (default 10) and the whole flight day; otherwise against now and the next 24 h.
+  function tfrSummary(raw, opts, tz, now) {
+    const res = { ok: false, radius: TFR_RADIUS_MI, items: [], warnings: [], insideActive: false, insideLater: false, line: '' };
+    if (!raw || raw instanceof Error || raw.error || !raw.ok || !Array.isArray(raw.tfrs)) return res;
+    res.ok = true;
+    res.radius = raw.radiusMi || TFR_RADIUS_MI;
+    let t = now, d0 = now, d1 = now + 24 * 3600e3;
+    if (opts.flightDate) {
+      t = zonedMs(opts.flightDate, opts.flightHour == null ? 10 : opts.flightHour, tz);
+      d0 = zonedMs(opts.flightDate, 0, tz);
+      d1 = d0 + 24 * 3600e3;
+    }
+    const ms = (s) => { const v = s ? Date.parse(s) : NaN; return isFinite(v) ? v : null; };
+    for (const x of raw.tfrs) {
+      // time windows: the scheduled area times when given, else the whole NOTAM
+      let wins = [];
+      (x.areas || []).forEach((a) => (a.times || []).forEach((w) => wins.push({ s: ms(w.start), e: ms(w.end) })));
+      if (!wins.length) wins = [{ s: ms(x.start), e: ms(x.end) }];
+      const on = (a, b) => wins.some((w) => (w.s == null || w.s < b) && (w.e == null || w.e > a));
+      const activeAt = on(t, t + 1);
+      const activeDay = on(d0, d1);
+      const ended = wins.every((w) => w.e != null && w.e <= (opts.flightDate ? d0 : now));
+      if (ended && x.detailOk) continue;
+      const next = wins.filter((w) => w.s != null && w.s > t).map((w) => w.s).sort((a, b) => a - b)[0];
+      let status;
+      if (!x.detailOk) status = 'times not loaded, open tfr.faa.gov';
+      else if (opts.flightDate) status = activeAt ? 'ACTIVE at flight time' : activeDay ? 'active on flight date' : 'not active on flight date';
+      else status = activeAt ? 'ACTIVE now' : activeDay ? 'active in next 24 h' : 'not active in next 24 h';
+      const s0 = ms(x.start), e0 = ms(x.end);
+      const span = !x.detailOk ? '' : (s0 ? fmtWhen(s0, tz) : 'now') + ' to ' + (e0 ? fmtWhen(e0, tz) : 'until further notice');
+      const a0 = (x.areas || [])[0] || {};
+      const alt = a0.floor || a0.ceiling ? (a0.floor || 'SFC') + ' to ' + (a0.ceiling || '?') : '';
+      const where = x.inside ? 'OVER THE PIN (edge ' + fmtDist(x.edgeMi) + ' away)' : fmtDist(x.distMi) + ' ' + (x.dir || '');
+      const kind = [x.type ? x.type.charAt(0) + x.type.slice(1).toLowerCase() : 'TFR', x.rule || ''].filter(Boolean).join(' ');
+      const tc = (w) => w ? String(w).toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase()) : '';
+      const town = [tc(x.city), x.state || tc(x.stateName)].filter(Boolean).join(', ');
+      const place = [x.name && x.name !== x.id ? x.name : '', town].filter(Boolean).join(', ') || x.title || '';
+      const item = { id: x.id, inside: x.inside, distMi: x.distMi, detailOk: !!x.detailOk, activeAt, activeDay, uasOnly: !!x.uasOnly,
+        line: x.id + ' ' + kind + (place ? ', ' + place : '') + (x.uasOnly ? ' (drones)' : '') + ': ' + where.trim() + '; ' + status +
+          (next && !activeAt && x.detailOk ? ' (next starts ' + fmtWhen(next, tz) + ')' : '') + (span ? '; ' + span : '') + (alt ? '; ' + alt : '') };
+      res.items.push(item);
+      if (x.inside && (activeAt || !x.detailOk)) res.insideActive = true;
+      else if (x.inside) res.insideLater = true;
+    }
+    const over = res.items.filter((i) => i.inside);
+    const overNow = over.filter((i) => i.activeAt || !i.detailOk);
+    if (overNow.length) res.warnings.push('TFR over this pin' + (opts.flightDate ? ' at flight time' : ' right now') + ': ' + overNow.map((i) => i.id).join(', ') + '. Do not fly without FAA authorization.');
+    else if (over.length) res.warnings.push('TFR over this pin at other times: ' + over.map((i) => i.id).join(', ') + '. Check its times before you fly.');
+    const close = res.items.filter((i) => !i.inside && i.distMi <= 3 && (i.activeAt || i.activeDay));
+    if (close.length) res.warnings.push('Active TFR within 3 mi: ' + close.map((i) => i.id).join(', ') + '.');
+    res.line = res.items.length ? res.items.map((i) => i.line).join(' | ') : 'None within ' + res.radius + ' mi (FAA list, ' + fmtWhen(now, tz) + ')';
+    return res;
   }
 
   // ---------- interpretation ----------
@@ -369,6 +431,19 @@ a{color:inherit}
     out.airspaceLine = asNotes.join('. ');
     out.brief.push(['Airspace', ok(data.airspace) ? asNotes.join('. ') : 'Lookup failed. Check by hand.']);
     if (restrictions.length) out.warnings.push('Restricted airspace at this pin: ' + restrictions.join('; '));
+
+    // --- TFRs (FAA list via the Apex relay) ---
+    const tfr = tfrSummary(data.tfr, opts, tz, now);
+    out.tfr = tfr;
+    if (tfr.ok) {
+      out.sources.push('FAA TFR list (tfr.faa.gov)');
+      out.brief.push(['TFRs (' + tfr.radius + ' mi)', tfr.line]);
+      tfr.warnings.forEach((w) => out.warnings.push(w));
+      if (tfr.insideActive || tfr.insideLater) out.text.SS_AirspaceClass_Notes = 'TFR over pin; see brief p.3';
+    } else {
+      out.brief.push(['TFRs (' + TFR_RADIUS_MI + ' mi)', 'Lookup failed. Check by hand.']);
+      out.warnings.push('TFR lookup failed. Check tfr.faa.gov by hand.');
+    }
 
     // --- airports ---
     const strips = [];
@@ -541,7 +616,7 @@ a{color:inherit}
 
     // --- suggested FRA scores (raw, before mitigation) ---
     let e1 = ok(data.airspace) ? 1 : null;
-    if (restrictions.length) e1 = 5; else if (controlled) e1 = 3; else if (nearestStrip <= 3) e1 = 2;
+    if (restrictions.length || tfr.insideActive) e1 = 5; else if (controlled) e1 = 3; else if (nearestStrip <= 3) e1 = 2;
     if (e1 != null) out.fra.FRA_E1_Raw = String(e1);
     if (wx && wx.w != null) {
       const w = wx.w, gu = wx.gu || 0;
@@ -563,11 +638,12 @@ a{color:inherit}
       (out.sun ? out.sun + '. ' : '') + 'Auto-filled from public data (' + uniq(out.sources).join(', ') +
       '). Hazard rows only marked Present when mapped; verify every row on site.';
     out.fraNote = 'Pre-filled ' + stamp + ' from public data. Weather, LAANC and scores are suggestions; re-check live weather, TFRs and NOTAMs on the day.';
+    const official = 'LAANC or 1800wxbrief.com remain the official source. Re-check TFRs and NOTAMs on the day, before launch.';
     out.sources = uniq(out.sources);
     out.page = { title: 'Desk Brief (auto) for ' + coordStr, lines: [['Pulled', stamp + (opts.flightDate ? '; forecast for flight date ' + out.text.SS_FlightDate1 : '')]]
       .concat(out.county ? [['County', out.county]] : []).concat(out.brief)
       .concat(out.warnings.length ? [['Warnings', out.warnings.join(' ')]] : [])
-      .concat([['Sources', out.sources.join(', ')], ['Not checked', 'Live TFRs and NOTAMs, parcel owner and ID, livestock, people, ground surface, hidden hazards, neighbor consent. Hazard rows on page 1 are only marked Present when a map shows one; Clear is never pre-ticked. Verify every row on site.']]) };
+      .concat([['Sources', out.sources.join(', ')], ['Official check', official], ['Not checked', 'NOTAMs, nationwide security NOTAMs (stadiums, critical sites), parcel owner and ID, livestock, people, ground surface, hidden hazards, neighbor consent. Hazard rows on page 1 are only marked Present when a map shows one; Clear is never pre-ticked. Verify every row on site.']]) };
     return out;
   }
 
@@ -608,7 +684,7 @@ a{color:inherit}
       })(),
       get('airspace', u.airspace), get('laanc', u.laanc), get('dof', u.dof), get('airports', u.airports),
       get('sua', u.sua), get('nda', u.nda), get('prohibited', u.prohibited), get('nsufr', u.nsufr), get('stadiums', u.stadiums),
-      get('kp', u.kp),
+      get('kp', u.kp), get('tfr', u.tfr, null, 25000),
       (async () => {
         // Public Overpass servers are often busy. Start the main one; if it fails, or has not
         // answered within a few seconds, start the next as well. The first usable answer wins
@@ -685,7 +761,7 @@ a{color:inherit}
     return data;
   }
 
-  const api = { parseCoords, buildBrief, fetchAll, urls, overpassQuery, distMi, zonedMs };
+  const api = { parseCoords, buildBrief, fetchAll, urls, overpassQuery, distMi, zonedMs, TFR_RELAY };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.SiteBrief = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
@@ -773,7 +849,7 @@ const tpl = { ss: null, fra: null, ssName: 'built-in Rev 2.0', fraName: 'built-i
 const $ = (id) => document.getElementById(id);
 let last = null, lastName = '';
 
-const LABELS = { nwsPoints: 'NWS point', nwsCounty: 'County', grid: 'Forecast', airspace: 'Airspace', laanc: 'LAANC grid', dof: 'Obstacles', airports: 'Airports', sua: 'SUA', nda: 'Defense areas', prohibited: 'Prohibited', nsufr: 'Security areas', stadiums: 'Stadiums', kp: 'Kp', overpass: 'Power lines (OSM)', metar: 'Airport obs' };
+const LABELS = { nwsPoints: 'NWS point', nwsCounty: 'County', grid: 'Forecast', airspace: 'Airspace', laanc: 'LAANC grid', dof: 'Obstacles', airports: 'Airports', sua: 'SUA', nda: 'Defense areas', prohibited: 'Prohibited', nsufr: 'Security areas', stadiums: 'Stadiums', kp: 'Kp', tfr: 'TFRs', overpass: 'Power lines (OSM)', metar: 'Airport obs' };
 function setStatus(map) {
   $('status').innerHTML = Object.entries(map).map(([k, v]) => '<span class="src ' + v + '">' + (LABELS[k] || k) + '</span>').join('');
 }

@@ -952,9 +952,13 @@ footer{max-width:760px;margin:0 auto;padding:4px 16px 24px;font-size:12px;color:
       'nwr(around:1600,' + ll + ')[power=generator]["generator:source"=wind];' +
       ');out tags geom 400;' +
       'nwr(around:8000,' + ll + ')[aeroway~"^(aerodrome|airstrip)$"];' +
-      'out tags center 50;' +
-      'nwr(around:1600,' + ll + ')[landuse=military];out tags center 20;' +
-      'is_in(' + ll + ')->.inside;(area.inside[landuse=military];area.inside[military~"^(base|airfield|range|training_area|danger_area|naval_base)$"];);out tags;';
+      'out tags center 50;';
+  }
+  // Is the pin inside a mapped military installation? Kept apart from the power-line query
+  // because big base outlines can make that query slow, and is_in alone answers fast.
+  function militaryQuery(p) {
+    const ll = p.lat.toFixed(5) + ',' + p.lon.toFixed(5);
+    return '[out:json][timeout:15];is_in(' + ll + ')->.inside;(area.inside[landuse=military];area.inside[military~"^(base|airfield|range|training_area|danger_area|naval_base)$"];);out tags;';
   }
 
   // ---------- NWS gridpoint helpers ----------
@@ -1116,7 +1120,8 @@ footer{max-width:760px;margin:0 auto;padding:4px 16px 24px;font-size:12px;color:
     } else out.warnings.push('Weather service lookup failed, so county, sun times and forecast are blank.');
 
     // --- airspace ---
-    let surfaceClass = 'G', floors = [], eFloors = [], controlledName = null;
+    let surfaceClass = 'G', floors = [], eFloors = [], controlledName = null, surfaceE2 = false;
+    const SURF_RANK = { B: 1, C: 2, D: 3, 'E (surface)': 4, G: 9 };
     if (ok(data.airspace)) {
       for (const f of data.airspace.features || []) {
         const a = f.attributes;
@@ -1124,7 +1129,12 @@ footer{max-width:760px;margin:0 auto;padding:4px 16px 24px;font-size:12px;color:
         const surf = (lower <= 0) && a.LOWER_CODE === 'SFC';
         const lt = a.LOCAL_TYPE || '';
         const isSurfaceE = /CLASS_E[234]/.test(lt);
-        if (surf && (/[BCD]/.test(a.CLASS) || isSurfaceE)) { surfaceClass = isSurfaceE ? 'E (surface)' : a.CLASS; controlledName = a.NAME; }
+        if (surf && (/^[BCD]$/.test(a.CLASS) || isSurfaceE)) {
+          // keep the strictest surface class: B, then C, then D, then surface E
+          const cls = isSurfaceE ? 'E (surface)' : a.CLASS;
+          if (isSurfaceE) surfaceE2 = true;
+          if (SURF_RANK[cls] < SURF_RANK[surfaceClass]) { surfaceClass = cls; controlledName = a.NAME; }
+        }
         else if (a.CLASS !== 'A') {
           floors.push(titleCase(a.NAME) + ' floor ' + lower + ' ft ' + (a.LOWER_CODE === 'SFC' ? 'AGL' : a.LOWER_CODE));
           if (a.CLASS === 'E' && lower > 0) eFloors.push({ ft: lower, agl: a.LOWER_CODE === 'SFC' });
@@ -1203,7 +1213,7 @@ footer{max-width:760px;margin:0 auto;padding:4px 16px 24px;font-size:12px;color:
       else if (eAglLow != null && eAglLow <= 400) out.laanc = { mode: 'above', above: eAglLow };
       else out.laanc = { mode: 'none' };
     }
-    const asNotes = ['Class ' + surfaceClass + ' at surface' + (controlledName ? ' (' + titleCase(controlledName) + ')' : '')]
+    const asNotes = ['Class ' + surfaceClass + ' at surface' + (controlledName ? ' (' + titleCase(controlledName) + ')' : '') + (/^[BCD]$/.test(surfaceClass) && surfaceE2 ? ', Class E surface when the tower is closed' : '')]
       .concat(floors.length ? [floors.join('; ')] : []).concat(laancTxt ? [laancTxt] : [])
       .concat(restrictions.length ? restrictions : restrictFailed.length ? ['Check of ' + restrictFailed.join(', ') + ' failed; confirm in an FAA-approved app'] : ['No SUA/NDA/prohibited areas at the pin']);
     if (restrictions.length) out.text.SS_AirspaceClass_Notes = 'See brief p.3';
@@ -1287,9 +1297,10 @@ footer{max-width:760px;margin:0 auto;padding:4px 16px 24px;font-size:12px;color:
     const nearestStrip = strips.length ? strips[0].d : 99;
 
     // --- military land (OSM) ---
-    if (osm) {
+    const milOsm = ok(data.milOsm) ? data.milOsm.elements || [] : null;
+    if (milOsm) {
       const inside = [], near = [];
-      for (const e of osm) {
+      for (const e of milOsm) {
         const t = e.tags || {};
         if (!(t.landuse === 'military' || t.military)) continue;
         if (t.aeroway) continue;
@@ -1297,15 +1308,11 @@ footer{max-width:760px;margin:0 auto;padding:4px 16px 24px;font-size:12px;color:
         if (e.type === 'area') { if (inside.indexOf(nm) < 0) inside.push(nm); }
         else if (t.landuse === 'military' && near.indexOf(nm) < 0) near.push(nm);
       }
-      const nearOnly = near.filter((n) => inside.indexOf(n) < 0);
       if (inside.length) {
         out.warnings.unshift('This pin is on a military installation (' + inside.join(', ') + '). FAA rules are not enough here: you need the installation\'s own written permission to fly, and many bases ban drones outright. Contact the base before planning a flight.');
         out.brief.push(['Military land', 'Pin is inside ' + inside.join(', ') + '. Base permission needed on top of FAA rules.']);
         out.text.SS_Notes = (out.text.SS_Notes ? out.text.SS_Notes + ' ' : '') + 'Pin is on a military installation (' + inside.join(', ') + '): written base permission needed on top of FAA rules.';
-      } else if (nearOnly.length) {
-        out.warnings.push('Military land within 1 mi (' + nearOnly.join(', ') + '). Do not cross onto it without the installation\'s permission.');
-        out.brief.push(['Military land', nearOnly.join(', ') + ' within 1 mi; pin is outside it.']);
-      } else out.brief.push(['Military land', 'None mapped at or within 1 mi of the pin (OSM)']);
+      } else out.brief.push(['Military land', 'Pin is not inside a mapped military installation (OSM). Check the map edges if you are close to one.']);
     } else out.brief.push(['Military land', 'Check failed (map data). Confirm the pin is not on a military base.']);
 
     // --- obstacles ---
@@ -1528,21 +1535,12 @@ footer{max-width:760px;margin:0 auto;padding:4px 16px 24px;font-size:12px;color:
       }
       if (onProgress) onProgress(key, !(data[key] instanceof Error));
     };
-    await Promise.all([
-      (async () => {
-        await get('nwsPoints', u.nwsPoints);
-        const pr = data.nwsPoints && data.nwsPoints.properties;
-        if (pr) await Promise.all([pr.county ? get('nwsCounty', pr.county) : null, pr.forecastGridData ? get('grid', pr.forecastGridData) : null]);
-      })(),
-      get('airspace', u.airspace), get('laanc', u.laanc), get('dof', u.dof), get('airports', u.airports),
-      get('sua', u.sua), get('suaNear', u.suaNear), get('nda', u.nda), get('prohibited', u.prohibited), get('nsufr', u.nsufr), get('stadiums', u.stadiums),
-      get('kp', u.kp), get('tfr', u.tfr, null, 25000),
-      (async () => {
+    const runOverpass = async (key, query, servers) => {
+        const body = 'data=' + encodeURIComponent(query);
         // Public Overpass servers are often busy. Start the main one; if it fails, or has not
         // answered within a few seconds, start the next as well. The first usable answer wins
         // and the rest are cancelled. If all fail, the quick failures get one more try after a pause.
-        const body = 'data=' + encodeURIComponent(overpassQuery(p));
-        const servers = u.overpassMirrors, log = [], ctls = [], quickFails = [];
+        const log = [], ctls = [], quickFails = [];
         let won = null;
         const tryOne = async (m) => {
           const t0 = Date.now(), host = m.split('/')[2], ctl = new AbortController(); ctls.push(ctl);
@@ -1585,10 +1583,21 @@ footer{max-width:760px;margin:0 auto;padding:4px 16px 24px;font-size:12px;color:
           await new Promise((r) => setTimeout(r, 3000));
           for (const m of quickFails.slice()) { won = await tryOne(m); if (won) break; }
         }
-        data.overpass = won || new Error('overpass: no server answered');
-        data.overpassLog = log;
-        if (onProgress) onProgress('overpass', !!won);
-      })()
+        data[key] = won || new Error(key + ': no server answered');
+        data[key + 'Log'] = log;
+        if (onProgress) onProgress(key, !!won);
+    };
+    await Promise.all([
+      (async () => {
+        await get('nwsPoints', u.nwsPoints);
+        const pr = data.nwsPoints && data.nwsPoints.properties;
+        if (pr) await Promise.all([pr.county ? get('nwsCounty', pr.county) : null, pr.forecastGridData ? get('grid', pr.forecastGridData) : null]);
+      })(),
+      get('airspace', u.airspace), get('laanc', u.laanc), get('dof', u.dof), get('airports', u.airports),
+      get('sua', u.sua), get('suaNear', u.suaNear), get('nda', u.nda), get('prohibited', u.prohibited), get('nsufr', u.nsufr), get('stadiums', u.stadiums),
+      get('kp', u.kp), get('tfr', u.tfr, null, 25000),
+      runOverpass('overpass', overpassQuery(p), u.overpassMirrors),
+      runOverpass('milOsm', militaryQuery(p), u.overpassMirrors.slice(1).concat(u.overpassMirrors.slice(0, 1)))
     ]);
     if (!opts.flightDate) {
       let id = null, best = 1e9;
@@ -1735,7 +1744,7 @@ const tpl = { ss: null, fra: null, ssName: 'built-in', fraName: 'built-in' };
 const $ = (id) => document.getElementById(id);
 let last = null, lastName = '';
 
-const LABELS = { nwsPoints: 'NWS point', nwsCounty: 'County', grid: 'Forecast', airspace: 'Airspace', laanc: 'LAANC grid', dof: 'Obstacles', airports: 'Airports', sua: 'SUA', suaNear: 'SUA nearby', nda: 'Defense areas', prohibited: 'Prohibited', nsufr: 'Security areas', stadiums: 'Stadiums', kp: 'Kp', tfr: 'TFRs', overpass: 'Power lines (OSM)', metar: 'Airport obs' };
+const LABELS = { nwsPoints: 'NWS point', nwsCounty: 'County', grid: 'Forecast', airspace: 'Airspace', laanc: 'LAANC grid', dof: 'Obstacles', airports: 'Airports', sua: 'SUA', suaNear: 'SUA nearby', nda: 'Defense areas', prohibited: 'Prohibited', nsufr: 'Security areas', stadiums: 'Stadiums', kp: 'Kp', tfr: 'TFRs', overpass: 'Power lines (OSM)', milOsm: 'Military land (OSM)', metar: 'Airport obs' };
 function setStatus(map) {
   $('status').innerHTML = Object.entries(map).map(([k, v]) => '<span class="src ' + v + '">' + (LABELS[k] || k) + '</span>').join('');
 }

@@ -704,6 +704,12 @@ td:first-child{color:var(--muted);width:34%;white-space:nowrap}
 .warn{border-left:4px solid var(--warn);padding:8px 10px;margin:6px 0;background:color-mix(in srgb,var(--warn) 10%,transparent)}
 .warn.stop{border-left-color:#c62828;background:color-mix(in srgb,#c62828 12%,transparent);font-weight:600}
 .note{font-size:13px;color:var(--muted)}
+.dlhelp{border-left:4px solid var(--warn);padding:10px 12px;margin:12px 0 0;background:color-mix(in srgb,var(--warn) 10%,transparent);font-size:14px}
+.dlhelp p{margin:0 0 8px}
+.dlhelp .btns{margin-top:6px}
+.dlhelp a.go,.dlhelp button{display:inline-block;text-decoration:none;padding:9px 14px;font-size:14px;border-radius:8px;border:1px solid var(--line);color:var(--ink);background:transparent;line-height:1.3;cursor:pointer}
+.dlhelp a.go{background:var(--gold);border-color:var(--gold);color:#fff;font-weight:600}
+.dlhelp .fallback{margin-top:8px;font-size:13px}
 details summary{cursor:pointer;color:var(--muted);font-size:14px}
 a{color:inherit}
 #mapWrap{margin-top:10px}
@@ -735,6 +741,7 @@ footer{max-width:760px;margin:0 auto;padding:4px 16px 24px;font-size:12px;color:
 <body>
 <header><b>DRONE SITE BRIEF</b> <span>Drop a pin, get a pre-filled site survey and risk sheet. Free for any drone pilot.</span></header>
 <main>
+  <div class="dlhelp" id="iabTop" hidden></div>
   <div class="card">
     <p class="disclaim">Planning check only, built from free public data. It is not an FAA authorization or an official briefing. The pilot in command is responsible for every flight.</p>
     <label for="loc">Coordinates or Google Maps link</label>
@@ -786,6 +793,7 @@ footer{max-width:760px;margin:0 auto;padding:4px 16px 24px;font-size:12px;color:
       <button class="primary" id="dlSS">Download Site Survey</button>
       <button class="ghost" id="dlFRA">Download Risk Assessment</button>
     </div>
+    <div class="dlhelp" id="dlHelp" hidden></div>
     <p class="note">Both PDFs stay fillable. Hazard rows are only marked Present when a map shows one; Clear is never pre-ticked. TFRs within 30 mi come from the FAA's public list at <a href="https://tfr.faa.gov/" target="_blank" rel="noopener">tfr.faa.gov</a>. NOTAMs are not checked here. This is a planning snapshot only: get LAANC authorization and an official TFR/NOTAM check from an FAA-approved app or 1800wxbrief.com before flight.</p>
   </div>
 
@@ -1853,6 +1861,7 @@ $('go').onclick = async () => {
     $('brief').innerHTML = last.page.lines.map(([k, v]) => '<tr><td>' + esc(k) + '</td><td>' + (k === 'Map' && v === last.mapUrl
       ? '<a class="brief-link" href="' + esc(v) + '" target="_blank" rel="noopener">Open the pin in Google Maps</a>' : esc(v)) + '</td></tr>').join('');
     showLaanc(last.laanc, p);
+    pinToUrl(p, opts);
     $('result').hidden = false;
   } catch (e) {
     $('status').textContent = 'Something went wrong: ' + e.message;
@@ -1908,6 +1917,52 @@ async function copyText(t) {
   } catch (e) { return false; }
 }
 
+
+// ---- downloads: in-app browsers (Facebook, Instagram...) can't save files made on the page ----
+const UA = navigator.userAgent || '';
+const IS_IOS = /iPhone|iPad|iPod/i.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const IS_ANDROID = /Android/i.test(UA);
+const IAB_NAME = /Instagram/i.test(UA) ? 'Instagram' : /FBAN|FBAV|FB_IAB|FBIOS|FB4A|FBMD|Messenger/i.test(UA) ? 'Facebook' :
+  /LinkedInApp/i.test(UA) ? 'LinkedIn' : /Snapchat/i.test(UA) ? 'Snapchat' : /musical_ly|TikTok|BytedanceWebview/i.test(UA) ? 'TikTok' :
+  /Twitter/i.test(UA) ? 'X' : /\bLine\//i.test(UA) ? 'LINE' : (IS_ANDROID && /; wv\)/.test(UA)) ? 'this app' : '';
+const IN_APP = !!IAB_NAME;
+function pinToUrl(p, opts) {
+  try {
+    const u = new URL(location.href);
+    u.searchParams.set('pin', p.lat.toFixed(5) + ',' + p.lon.toFixed(5));
+    if (opts.flightDate) u.searchParams.set('date', opts.flightDate); else u.searchParams.delete('date');
+    u.searchParams.set('hour', String(opts.flightHour));
+    history.replaceState(null, '', u.toString());
+  } catch (e) {}
+}
+function chromeIntent(link) {
+  return 'intent://' + link.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(link) + ';end';
+}
+function iabHelp(box, lead) {
+  const link = location.href.split('#')[0];
+  const howIos = 'Tap the ⋯ menu at the top of the screen and choose Open in browser (it may say Open in Safari). Your pin comes with it.';
+  const howAnd = 'Tap Open in Chrome, or use the ⋮ menu at the top and choose Open in browser. Your pin comes with it.';
+  box.innerHTML = '<p><b>' + esc(lead) + '</b></p><p>' + esc(IS_IOS ? howIos : howAnd) + '</p><div class="btns">' +
+    (IS_ANDROID ? '<a class="go" href="' + esc(chromeIntent(link)) + '">Open in Chrome</a>' : '') +
+    '<button type="button" data-copy="1">Copy link</button></div>';
+  const cb = box.querySelector('[data-copy]');
+  cb.onclick = () => copyText(location.href.split('#')[0]).then((ok) => {
+    cb.textContent = ok ? 'Link copied. Paste it in ' + (IS_IOS ? 'Safari' : 'Chrome') : 'Copy failed';
+    clearTimeout(cb._t); cb._t = setTimeout(() => { cb.textContent = 'Copy link'; }, 3000);
+  });
+  box.hidden = false;
+}
+if (IN_APP) iabHelp($('iabTop'), (IAB_NAME === 'this app' ? 'This app\'s' : IAB_NAME + '\'s') + ' built-in browser can\'t save the PDF sheets. The brief works here; open it in your phone\'s browser to download them.');
+
+let lastBlobUrl = null;
+function saveBlob(blob, name) {
+  if (lastBlobUrl) URL.revokeObjectURL(lastBlobUrl);
+  lastBlobUrl = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = lastBlobUrl; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
 async function download(kind) {
   if (!last) return;
   const isSS = kind === 'ss';
@@ -1915,12 +1970,25 @@ async function download(kind) {
   const r = await fillSheet(PDFLib, bytes, isSS ? last.text : last.fra, isSS ? last.check : last.fraCheck,
     isSS ? { page: last.page, mapLink: { url: last.mapUrl, field: 'SS_Coordinates', label: 'Map' }, overflow: { SS_OverheadUtilities_Notes: 'SS_OverheadUtilities_Notes_2', SS_VerticalObstacles_Notes: 'SS_VerticalObstacles_Notes_2', SS_Structures_Notes: 'SS_Structures_Notes_2', SS_People_Notes: 'SS_People_Notes_2', SS_InterferenceSources_Notes: 'SS_InterferenceSources_Notes_2', SS_NearbyAirports: 'SS_NearbyAirports_2' } } : {});
   if (r.missing.length) alert('These fields were not in the sheet you loaded, so they were skipped:\n' + r.missing.join(', '));
+  const name = (isSS ? 'Site_Survey_' : 'Risk_Assessment_') + lastName + '.pdf';
   const blob = new Blob([r.bytes], { type: 'application/pdf' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = (isSS ? 'Site_Survey_' : 'Risk_Assessment_') + lastName + '.pdf';
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  const help = $('dlHelp');
+  if (IN_APP) {
+    iabHelp(help, 'The download can\'t start inside ' + (IAB_NAME === 'this app' ? 'this app' : IAB_NAME) + '. Open this page in your phone\'s browser to save the PDF.');
+    help.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    return;
+  }
+  // iPhone home-screen app: use the share sheet (Save to Files), since downloads there are unreliable
+  const file = (typeof File === 'function') ? new File([blob], name, { type: 'application/pdf' }) : null;
+  if (IS_IOS && navigator.standalone && file && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: name }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  saveBlob(blob, name);
+  help.innerHTML = '<p class="fallback">Saving ' + esc(name) + '. Nothing saved? <a href="' + lastBlobUrl + '" target="_blank" rel="noopener">Open the PDF</a>' +
+    (file && navigator.canShare && navigator.canShare({ files: [file] }) ? ' or <button type="button" data-share="1">Share or save it</button>' : '') + '.</p>';
+  const sb = help.querySelector('[data-share]');
+  if (sb) sb.onclick = () => navigator.share({ files: [file], title: name }).catch(() => {});
+  help.hidden = false;
 }
 $('dlSS').onclick = () => download('ss').catch((e) => alert('Could not fill the sheet: ' + e.message));
 $('dlFRA').onclick = () => download('fra').catch((e) => alert('Could not fill the sheet: ' + e.message));
@@ -1933,6 +2001,15 @@ for (const [id, key] of [['fSS', 'ss'], ['fFRA', 'fra']]) {
   };
 }
 $('loc').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('go').click(); });
+(() => {
+  const q = new URLSearchParams(location.search), pin = q.get('pin');
+  const p = pin && SiteBrief.parseCoords(pin);
+  if (!p) return;
+  $('loc').value = p.lat.toFixed(5) + ', ' + p.lon.toFixed(5);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(q.get('date') || '')) $('fdate').value = q.get('date');
+  const hr = +q.get('hour'); if (q.get('hour') !== null && hr >= 0 && hr <= 23) $('fhour').value = hr;
+  $('go').click();
+})();
 </script>
 <script>if('serviceWorker' in navigator && location.protocol==='https:'){navigator.serviceWorker.register('/tools/drone-site-brief/sw.js',{scope:'/tools/drone-site-brief/'}).catch(function(){});}</script>
 </body>

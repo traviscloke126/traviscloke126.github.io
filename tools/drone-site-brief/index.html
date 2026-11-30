@@ -1947,6 +1947,8 @@ function iabHelp(box, lead) {
   box.innerHTML = '<p><b>' + esc(lead) + '</b></p><p>' + esc(IS_IOS ? howIos : howAnd) + '</p><div class="btns">' +
     (IS_ANDROID ? '<a class="go" href="' + esc(chromeIntent(link)) + '">Open in Chrome</a>' : '') +
     '<button type="button" data-copy="1">Copy link</button></div>';
+  const go = box.querySelector('a.go');
+  if (go) go.onclick = () => { go.href = chromeIntent(location.href.split('#')[0]); };
   const cb = box.querySelector('[data-copy]');
   cb.onclick = () => copyText(location.href.split('#')[0]).then((ok) => {
     cb.textContent = ok ? 'Link copied. Paste it in ' + (IS_IOS ? 'Safari' : 'Chrome') : 'Copy failed';

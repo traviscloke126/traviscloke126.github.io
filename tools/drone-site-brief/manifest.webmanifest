@@ -1,6 +1,6 @@
 {
   "name": "Drone Site Brief",
-  "short_name": "Site Brief",
+  "short_name": "Drone Brief",
   "description": "Free pre-flight planning for drone pilots: drop a pin, get a pre-filled site survey and risk sheet.",
   "id": "/tools/drone-site-brief/",
   "start_url": "/tools/drone-site-brief/",

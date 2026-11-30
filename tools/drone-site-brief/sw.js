@@ -2,7 +2,7 @@
    Network first for the app's own files, so updates always reach users;
    the cached copy is used only when the network fails (offline).
    Lookups to outside data services are never intercepted or cached. */
-const CACHE = 'drone-site-brief-v1';
+const CACHE = 'drone-site-brief-v2';
 const SCOPE = '/tools/drone-site-brief/';
 const SHELL = [SCOPE, SCOPE + 'manifest.webmanifest', SCOPE + 'icon-192.png', SCOPE + 'icon-512.png', SCOPE + 'apple-touch-icon.png'];
 

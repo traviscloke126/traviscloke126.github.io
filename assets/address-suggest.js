@@ -9,6 +9,7 @@
   var API = "https://photon.komoot.io/api/";
   var BIAS = "&lat=38.06&lon=-97.93";      // Hutchinson, KS: nearby results first
   var BBOX = "&bbox=-125,24,-66.5,49.5";   // lower 48 states
+  var HOME = [38.06, -97.93], NEAR_KM = 160;
   var MIN_CHARS = 4, DELAY = 350, LIMIT = 5;
   var STATES = { Alabama:"AL", Alaska:"AK", Arizona:"AZ", Arkansas:"AR", California:"CA", Colorado:"CO", Connecticut:"CT",
     Delaware:"DE", Florida:"FL", Georgia:"GA", Hawaii:"HI", Idaho:"ID", Illinois:"IL", Indiana:"IN", Iowa:"IA", Kansas:"KS",
@@ -53,6 +54,11 @@
     var broad = p.type === "city" || p.type === "county" || p.type === "state";
     var tail = [state, broad ? "" : (p.postcode || "")].filter(Boolean).join(" ");
     return { main: first || town, rest: [first ? town : "", tail].filter(Boolean).join(", ") };
+  }
+
+  function km(a1, o1, a2, o2) {
+    var r = Math.PI / 180, x = (o2 - o1) * r * Math.cos((a1 + a2) / 2 * r), y = (a2 - a1) * r;
+    return Math.sqrt(x * x + y * y) * 6371;
   }
 
   function precision(p) {
@@ -130,32 +136,48 @@
     }
     function toItems(features, typed) {
       var num = (typed.match(/^\s*(\d+[A-Za-z]?)\s+\S/) || [])[1];
-      var out = [], seen = {};
+      var out = [];
       (features || []).forEach(function (f) {
         var p = f.properties || {};
         if (p.countrycode !== "US" || !f.geometry) return;
         var l = label(p);
         var prec = precision(p);
+        // A house number elsewhere that isn't the one they typed is a wrong match.
+        if (num && p.housenumber && String(p.housenumber).toLowerCase() !== num.toLowerCase()) return;
         // They typed a house number but the map only knows the street: keep their number in the box.
         var main = num && prec === "street" ? num + " " + l.main : l.main;
-        var text = [main, l.rest].filter(Boolean).join(", ");
-        if (!main || seen[text]) return;
-        seen[text] = 1;
-        out.push({ main: main, rest: l.rest, text: text, lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0], precision: prec });
+        if (!main) return;
+        var lat = f.geometry.coordinates[1], lng = f.geometry.coordinates[0];
+        var dupe = out.some(function (o) { return o.main === main && o.town === (p.city || "") && km(o.lat, o.lng, lat, lng) < 1.5; });
+        if (dupe) return;
+        out.push({ main: main, rest: l.rest, town: p.city || "", text: [main, l.rest].filter(Boolean).join(", "),
+          lat: lat, lng: lng, precision: prec, near: km(lat, lng, HOME[0], HOME[1]) < NEAR_KM, exact: !!(num && p.housenumber) });
       });
-      return out.slice(0, LIMIT);
+      // Nearby places first (exact house matches ahead of streets), then the rest in the map's order.
+      var near = out.filter(function (o) { return o.near; }), far = out.filter(function (o) { return !o.near; });
+      near.sort(function (a, b) { return (b.exact - a.exact) || (km(a.lat, a.lng, HOME[0], HOME[1]) - km(b.lat, b.lng, HOME[0], HOME[1])); });
+      return near.concat(far).slice(0, LIMIT);
+    }
+    function photon(q, signal) {
+      if (cache[q]) return Promise.resolve(cache[q]);
+      return fetch(API + "?lang=en&limit=8" + BIAS + BBOX + "&q=" + encodeURIComponent(q), signal ? { signal: signal } : undefined)
+        .then(function (r) { return r.ok ? r.json() : { features: [] }; })
+        .then(function (j) { cache[q] = j.features || []; return cache[q]; });
     }
     function lookup(q) {
-      if (cache[q]) { state.items = toItems(cache[q], q); render(q); return; }
       if (state.ctrl) state.ctrl.abort();
       var ctrl = window.AbortController ? new AbortController() : null;
       state.ctrl = ctrl;
-      fetch(API + "?lang=en&limit=8" + BIAS + BBOX + "&q=" + encodeURIComponent(q), ctrl ? { signal: ctrl.signal } : undefined)
-        .then(function (r) { return r.ok ? r.json() : { features: [] }; })
-        .then(function (j) {
-          cache[q] = j.features || [];
+      var signal = ctrl ? ctrl.signal : null;
+      // With a house number and no town yet, the map matches that number in far-off towns.
+      // Also look up the street alone, which favors streets near Hutchinson.
+      var street = q.replace(/^\s*\d+[A-Za-z]?\s+/, "");
+      var asks = [photon(q, signal)];
+      if (street !== q && street.length >= MIN_CHARS) asks.push(photon(street, signal).catch(function () { return []; }));
+      Promise.all(asks)
+        .then(function (lists) {
           if (input.value.trim() !== q) return; // they kept typing
-          state.items = toItems(cache[q], q);
+          state.items = toItems((lists[1] || []).concat(lists[0]), q);
           render(q);
         })
         .catch(function () { /* offline or blocked: free typing still works */ });

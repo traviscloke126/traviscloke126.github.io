@@ -1306,7 +1306,10 @@ a{color:inherit}
         out.brief.push(['Military land', 'Pin is inside ' + inside.join(', ') + '. Base permission needed on top of FAA rules.']);
         out.text.SS_Notes = (out.text.SS_Notes ? out.text.SS_Notes + ' ' : '') + 'Pin is on a military installation (' + inside.join(', ') + '): written base permission needed on top of FAA rules.';
       } else out.brief.push(['Military land', 'Pin is not inside a mapped military installation (OSM). Check the map edges if you are close to one.']);
-    } else out.brief.push(['Military land', 'Check failed (map data). Confirm the pin is not on a military base.']);
+    } else {
+      out.brief.push(['Military land', 'Check failed (map data). Confirm the pin is not on a military base.']);
+      out.warnings.push('Military base check (OpenStreetMap) failed. Confirm the pin is not on a military installation before planning.' + (data.milOsmLog && data.milOsmLog.length ? ' Servers tried: ' + data.milOsmLog.join('; ') + '.' : ''));
+    }
 
     // --- obstacles ---
     const obs = [];
@@ -1589,8 +1592,13 @@ a{color:inherit}
       get('airspace', u.airspace), get('laanc', u.laanc), get('dof', u.dof), get('airports', u.airports),
       get('sua', u.sua), get('suaNear', u.suaNear), get('nda', u.nda), get('prohibited', u.prohibited), get('nsufr', u.nsufr), get('stadiums', u.stadiums),
       get('kp', u.kp), get('tfr', u.tfr, null, 25000),
-      runOverpass('overpass', overpassQuery(p), u.overpassMirrors),
-      runOverpass('milOsm', militaryQuery(p), u.overpassMirrors.slice(1).concat(u.overpassMirrors.slice(0, 1)))
+      (async () => {
+        // one map server at a time: public servers turn away a second query from the same browser
+        await runOverpass('overpass', overpassQuery(p), u.overpassMirrors);
+        const okHost = (data.overpassLog || []).filter((l) => / ok /.test(l)).map((l) => l.split(' ')[0])[0];
+        const first = u.overpassMirrors.filter((m) => okHost && m.split('/')[2] === okHost);
+        await runOverpass('milOsm', militaryQuery(p), first.concat(u.overpassMirrors.filter((m) => first.indexOf(m) < 0)));
+      })()
     ]);
     if (!opts.flightDate) {
       let id = 'KHUT', best = 1e9;

@@ -74,6 +74,15 @@
 
     .nav-links a:hover { color: var(--text-primary); }
 
+    /* Client Login: same link style, outlined so customers can spot it */
+    .nav-links a.nav-login {
+      color: var(--accent-amber);
+      border: 1px solid var(--accent-amber);
+      border-radius: 4px;
+      padding: 4px 12px;
+    }
+    .nav-links a.nav-login:hover { color: #111416; background-color: var(--accent-amber); }
+
     .mission-container {
       max-width: 960px;
       margin: 40px auto;
@@ -376,6 +385,7 @@
       <a href="{{ '/roi.html' | relative_url }}">ROI Calculator</a>
       <a href="{{ '/faq.html' | relative_url }}">FAQ</a>
       <a href="#" class="trigger-quote-modal">Get a Quote</a>
+      <a href="https://portal.apexvectoruas.com/login" class="nav-login">Client Login</a>
     </div>
   </nav>
 

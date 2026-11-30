@@ -522,7 +522,7 @@
 
     </div>
   </div>
-  <script src="{{ '/assets/address-suggest.js' | relative_url }}"></script>
+  <script src="{{ '/assets/address-suggest.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
   <!-- DYNAMIC WINDOW OPERATIONS & TRANSMISSION SCRIPT -->
   <script>
     const globalModal = document.getElementById('missionModal');

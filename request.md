@@ -89,7 +89,7 @@ Serving Hutchinson, Reno County, and the surrounding counties. Have these four t
   }
 </style>
 
-<script src="{{ '/assets/address-suggest.js' | relative_url }}"></script>
+<script src="{{ '/assets/address-suggest.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 <script>
 (function () {
   var ENDPOINT = "https://portal.apexvectoruas.com/_api/public/quote_request";

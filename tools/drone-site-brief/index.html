@@ -1954,6 +1954,7 @@ function iabHelp(box, lead) {
     cb.textContent = ok ? 'Link copied. Paste it in ' + (IS_IOS ? 'Safari' : 'Chrome') : 'Copy failed';
     clearTimeout(cb._t); cb._t = setTimeout(() => { cb.textContent = 'Copy link'; }, 3000);
   });
+  box.classList.add('dlhelp');
   box.hidden = false;
 }
 if (IN_APP) iabHelp($('iabTop'), (IAB_NAME === 'this app' ? 'This app\'s' : IAB_NAME + '\'s') + ' built-in browser can\'t save the PDF sheets. The brief works here; open it in your phone\'s browser to download them.');
@@ -1988,6 +1989,7 @@ async function download(kind) {
     try { await navigator.share({ files: [file], title: name }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
   }
   saveBlob(blob, name);
+  help.classList.remove('dlhelp');
   help.innerHTML = '<p class="fallback">Saving ' + esc(name) + '. Nothing saved? <a href="' + lastBlobUrl + '" target="_blank" rel="noopener">Open the PDF</a>' +
     (file && navigator.canShare && navigator.canShare({ files: [file] }) ? ' or <button type="button" data-share="1">Share or save it</button>' : '') + '.</p>';
   const sb = help.querySelector('[data-share]');

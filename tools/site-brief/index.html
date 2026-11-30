@@ -1544,7 +1544,7 @@ a{color:inherit}
             if (!r.ok) why = 'HTTP ' + r.status;
             else {
               const d = await r.json();
-              if (d && Array.isArray(d.elements) && (!d.remark || d.elements.length)) { clearTimeout(tm); log.push(host + ' ok ' + secs()); return d; }
+              if (d && Array.isArray(d.elements) && !/runtime error|timed out|out of memory/i.test(d.remark || '')) { clearTimeout(tm); log.push(host + ' ok ' + secs()); return d; }
               why = 'no data' + (d && d.remark ? ' (' + String(d.remark).slice(0, 60) + ')' : '');
             }
           } catch (e) { why = timedOut ? 'timed out' : won ? null : e && e.name === 'AbortError' ? null : 'blocked or unreachable'; }

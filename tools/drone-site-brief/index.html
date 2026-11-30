@@ -702,6 +702,7 @@ td{border-top:1px solid var(--line);padding:7px 6px;vertical-align:top}
 td:first-child{color:var(--muted);width:34%;white-space:nowrap}
 @media (max-width:560px){td:first-child{white-space:normal}}
 .warn{border-left:4px solid var(--warn);padding:8px 10px;margin:6px 0;background:color-mix(in srgb,var(--warn) 10%,transparent)}
+.warn.stop{border-left-color:#c62828;background:color-mix(in srgb,#c62828 12%,transparent);font-weight:600}
 .note{font-size:13px;color:var(--muted)}
 details summary{cursor:pointer;color:var(--muted);font-size:14px}
 a{color:inherit}
@@ -905,6 +906,7 @@ footer{max-width:760px;margin:0 auto;padding:4px 16px 24px;font-size:12px;color:
     return { d: Math.sqrt(cx * cx + cy * cy), at: { lat: p.lat + cy / ky, lon: p.lon + cx / kx } };
   }
   const ft = (mi) => Math.round(mi * 5280);
+  const SUA_NEAR_MI = 5;
   const fmtDist = (mi) => mi < 0.5 ? ft(mi).toLocaleString('en-US') + ' ft' : mi.toFixed(1) + ' mi';
 
   // ---------- urls ----------
@@ -924,8 +926,9 @@ footer{max-width:760px;margin:0 auto;padding:4px 16px 24px;font-size:12px;color:
       airspace: arcPointQuery('Class_Airspace', p),
       laanc: arcPointQuery('FAA_UAS_FacilityMap_Data', p),
       dof: arcPointQuery('Digital_Obstacle_File', p, { distanceMi: 3, geom: true, fields: 'OAS_Number,Type_Code,AGL,AMSL,Lighting,City' }),
-      airports: arcPointQuery('US_Airport', p, { distanceMi: 10, geom: true, fields: 'IDENT,NAME,TYPE_CODE,PRIVATEUSE,ICAO_ID' }),
+      airports: arcPointQuery('US_Airport', p, { distanceMi: 10, geom: true, fields: 'IDENT,NAME,TYPE_CODE,PRIVATEUSE,ICAO_ID,MIL_CODE' }),
       sua: arcPointQuery('Special_Use_Airspace', p),
+      suaNear: arcPointQuery('Special_Use_Airspace', p, { distanceMi: SUA_NEAR_MI, geom: true, fields: 'NAME,TYPE_CODE,LOWER_VAL,LOWER_UOM,LOWER_CODE,UPPER_VAL,UPPER_UOM,UPPER_CODE,TIMESOFUSE' }) + '&maxAllowableOffset=0.002&geometryPrecision=4',
       nda: arcPointQuery('National_Defense_Airspace_TFR_Areas', p),
       prohibited: arcPointQuery('Prohibited_Areas', p),
       nsufr: arcPointQuery('Part_Time_National_Security_UAS_Flight_Restrictions', p),
@@ -949,7 +952,9 @@ footer{max-width:760px;margin:0 auto;padding:4px 16px 24px;font-size:12px;color:
       'nwr(around:1600,' + ll + ')[power=generator]["generator:source"=wind];' +
       ');out tags geom 400;' +
       'nwr(around:8000,' + ll + ')[aeroway~"^(aerodrome|airstrip)$"];' +
-      'out tags center 50;';
+      'out tags center 50;' +
+      'nwr(around:1600,' + ll + ')[landuse=military];out tags center 20;' +
+      'is_in(' + ll + ')->.inside;(area.inside[landuse=military];area.inside[military~"^(base|airfield|range|training_area|danger_area|naval_base)$"];);out tags;';
   }
 
   // ---------- NWS gridpoint helpers ----------
@@ -1126,7 +1131,7 @@ footer{max-width:760px;margin:0 auto;padding:4px 16px 24px;font-size:12px;color:
         }
       }
       out.sources.push('FAA Class Airspace');
-    } else out.warnings.push('FAA airspace lookup failed. Check airspace by hand.');
+    }
 
     let laancTxt = '', gridCeil = null;
     if (ok(data.laanc) && (data.laanc.features || []).length) {
@@ -1137,17 +1142,25 @@ footer{max-width:760px;margin:0 auto;padding:4px 16px 24px;font-size:12px;color:
       if (surfaceClass === 'G') surfaceClass = String(a.AIRSPACE_1 || 'controlled').replace(/^class\s+/i, '');
       out.sources.push('FAA UAS Facility Map');
     }
-    const restrictions = [];
-    const named = (x, label) => { if (ok(x)) for (const f of x.features || []) restrictions.push(label + ': ' + (f.attributes.NAME || f.attributes.Name || f.attributes.name || 'unnamed')); };
-    named(data.sua, 'SUA'); named(data.nda, 'National defense airspace'); named(data.prohibited, 'Prohibited'); named(data.nsufr, 'UAS security restriction');
+    const restrictions = [], restrictFailed = [];
+    const SUA_TYPE = { R: 'Restricted area', P: 'Prohibited area', W: 'Warning area', A: 'Alert area', MOA: 'MOA', NSA: 'National security area' };
+    const suaWhat = (a) => SUA_TYPE[a.TYPE_CODE] || 'Special use airspace';
+    const named = (x, label, key) => {
+      if (!ok(x)) { restrictFailed.push(key); return; }
+      for (const f of x.features || []) { const a = f.attributes || {}; restrictions.push((label === 'SUA' ? suaWhat(a) : label) + ': ' + (a.NAME || a.Name || a.name || 'unnamed')); }
+    };
+    named(data.sua, 'SUA', 'special use airspace'); named(data.nda, 'National defense airspace', 'defense areas'); named(data.prohibited, 'Prohibited', 'prohibited areas'); named(data.nsufr, 'UAS security restriction', 'security areas');
 
     const controlled = surfaceClass !== 'G';
     const asKnown = ok(data.airspace) || (ok(data.laanc) && (data.laanc.features || []).length);
     // No LAANC: a 0 ft grid, or controlled surface airspace with no grid cell returned
     const noLaanc = controlled && (gridCeil === 0 || (gridCeil == null && ok(data.laanc)));
     const noLaancWhy = gridCeil === 0 ? '0 ft grid' : 'no grid';
+    const NO_AIRSPACE = 'Airspace NOT checked: the FAA airspace lookup failed. Do not fly here until you confirm the airspace yourself in an FAA-approved app (a LAANC app or B4UFLY). Building the brief again in a minute often fixes it.';
     if (!asKnown) {
-      out.fra.FRA_LaancAuth = 'Check airspace';
+      out.fra.FRA_LaancAuth = 'NOT CHECKED: do not fly';
+      out.text.SS_AirspaceClass_Notes = 'NOT CHECKED: do not fly until confirmed';
+      out.fra.FRA_Notes = 'Airspace not checked (FAA lookup failed). Do not fly until airspace is confirmed in an FAA-approved app.';
     } else if (controlled) {
       out.check.SS_AirspaceClass_ControlledLaanc = true;
       out.fra.FRA_LaancAuth = noLaanc ? 'No LAANC: DroneZone'
@@ -1192,12 +1205,34 @@ footer{max-width:760px;margin:0 auto;padding:4px 16px 24px;font-size:12px;color:
     }
     const asNotes = ['Class ' + surfaceClass + ' at surface' + (controlledName ? ' (' + titleCase(controlledName) + ')' : '')]
       .concat(floors.length ? [floors.join('; ')] : []).concat(laancTxt ? [laancTxt] : [])
-      .concat(restrictions.length ? restrictions : ['No SUA/NDA/prohibited areas mapped']);
+      .concat(restrictions.length ? restrictions : restrictFailed.length ? ['Check of ' + restrictFailed.join(', ') + ' failed; confirm in an FAA-approved app'] : ['No SUA/NDA/prohibited areas at the pin']);
     if (restrictions.length) out.text.SS_AirspaceClass_Notes = 'See brief p.3';
     out.airspaceLine = asNotes.join('. ');
-    out.brief.push(['Airspace', ok(data.airspace) ? asNotes.join('. ') : 'Lookup failed. Check by hand.']);
-    if (plain) out.brief.push(['In plain English', plain]);
-    if (restrictions.length) out.warnings.push('Restricted airspace at this pin: ' + restrictions.join('; '));
+    out.brief.push(['Airspace', ok(data.airspace) ? asNotes.join('. ') : 'NOT CHECKED. The FAA lookup failed. Do not fly until you confirm the airspace.']);
+    out.brief.push(['In plain English', plain || 'Airspace unknown: do not fly until you confirm it in an FAA-approved app (a LAANC app or B4UFLY).']);
+    if (!ok(data.airspace)) out.warnings.unshift(NO_AIRSPACE);
+    if (restrictions.length) out.warnings.unshift('Special airspace at this pin: ' + restrictions.join('; ') + '. Flying here may be prohibited or need the controlling agency\'s permission; check before flight.');
+    else if (restrictFailed.length) out.warnings.push('Check of ' + restrictFailed.join(', ') + ' failed. Confirm in an FAA-approved app before flight.');
+
+    // special use airspace close to the pin (restricted areas can be active without notice)
+    const suaNearList = [];
+    if (ok(data.suaNear)) {
+      const atPin = restrictions.join(' ');
+      for (const f of data.suaNear.features || []) {
+        const a = f.attributes || {};
+        if (!a.NAME || atPin.indexOf(a.NAME) >= 0) continue;
+        let d = null;
+        if (f.geometry && f.geometry.rings) for (const ring of f.geometry.rings) for (const v of ring) { const dd = distMi(p, { lat: v[1], lon: v[0] }); if (d == null || dd < d) d = dd; }
+        const lo = String(a.LOWER_CODE) === 'SFC' || +a.LOWER_VAL === 0 ? 'surface' : (a.LOWER_VAL + ' ' + (a.LOWER_UOM === 'FL' ? 'FL' : 'ft') + (a.LOWER_CODE && a.LOWER_CODE !== 'SFC' && a.LOWER_UOM !== 'FL' ? ' ' + a.LOWER_CODE : ''));
+        const hi = a.UPPER_UOM === 'FL' ? 'FL' + a.UPPER_VAL : (a.UPPER_VAL + ' ft' + (a.UPPER_CODE ? ' ' + a.UPPER_CODE : ''));
+        const when = a.TIMESOFUSE ? String(a.TIMESOFUSE).toLowerCase() : '';
+        suaNearList.push({ d: d == null ? SUA_NEAR_MI : d, low: lo === 'surface', type: a.TYPE_CODE, label: a.NAME + ' (' + (a.TYPE_CODE === 'MOA' ? 'MOA' : suaWhat(a).toLowerCase()) + ', ' + lo + ' to ' + hi + (when ? ', ' + when.replace(/\bnotam\b/g, 'NOTAM') : '') + ')' });
+      }
+      suaNearList.sort((x, y) => x.d - y.d);
+      out.brief.push(['Special airspace (' + SUA_NEAR_MI + ' mi)', suaNearList.length ? suaNearList.map((x) => x.label + ' ' + (x.d < 0.1 ? 'at the edge' : fmtDist(x.d) + ' away')).join('; ') : 'None within ' + SUA_NEAR_MI + ' mi']);
+      const closeLow = suaNearList.filter((x) => x.low && /^(R|P|W|NSA)$/.test(x.type) && x.d <= 2);
+      if (closeLow.length && !restrictions.length) out.warnings.push(closeLow.map((x) => x.label.split(' (')[0]).join(', ') + ' starts at the surface ' + fmtDist(closeLow[0].d) + ' away. Stay well clear of its boundary.');
+    } else out.brief.push(['Special airspace (' + SUA_NEAR_MI + ' mi)', 'Lookup failed. Check a sectional chart or an FAA-approved app.']);
 
     // --- TFRs (FAA list via the relay) ---
     const tfr = tfrSummary(data.tfr, opts, tz, now);
@@ -1214,12 +1249,18 @@ footer{max-width:760px;margin:0 auto;padding:4px 16px 24px;font-size:12px;color:
 
     // --- airports ---
     const strips = [];
+    // airports whose Class B, C or D airspace covers the pin have a control tower
+    const towered = ok(data.airspace) ? (data.airspace.features || []).map((f) => f.attributes || {}).filter((a) => /^[BCD]$/.test(a.CLASS || '')).map((a) => a.ICAO_ID || a.IDENT).filter(Boolean) : [];
     if (ok(data.airports)) {
       for (const f of data.airports.features || []) {
         const a = f.attributes, g = { lat: f.geometry.y, lon: f.geometry.x };
         const d = distMi(p, g);
         const id = a.ICAO_ID || a.IDENT, dir = d.toFixed(1) + ' mi ' + bearing(p, g);
-        strips.push({ d: d, short: id + (a.PRIVATEUSE ? ' (pvt)' : '') + ' ' + dir, label: id + ' ' + a.NAME + (a.PRIVATEUSE ? ' (private)' : '') + ' ' + dir });
+        const mil = /MIL/.test(a.MIL_CODE || '') && !/CIV/.test(a.MIL_CODE || '');
+        const twr = towered.indexOf(a.ICAO_ID) >= 0 || towered.indexOf(a.IDENT) >= 0;
+        const tag = [mil ? 'military' : a.PRIVATEUSE ? 'private' : '', twr ? 'towered' : ''].filter(Boolean);
+        const tagShort = [mil ? 'mil' : a.PRIVATEUSE ? 'pvt' : '', twr ? 'twr' : ''].filter(Boolean);
+        strips.push({ d: d, mil: mil, short: id + (tagShort.length ? ' (' + tagShort.join(', ') + ')' : '') + ' ' + dir, label: id + ' ' + a.NAME + (tag.length ? ' (' + tag.join(', ') + ')' : '') + ' ' + dir });
       }
       out.sources.push('FAA US Airports');
     }
@@ -1229,8 +1270,12 @@ footer{max-width:760px;margin:0 auto;padding:4px 16px 24px;font-size:12px;color:
         if (!e.tags || !e.tags.aeroway || !/aerodrome|airstrip/.test(e.tags.aeroway)) continue;
         const c = elCenter(e); if (!c) continue;
         const d = distMi(p, c);
-        const nm = e.tags.name || e.tags.ref || 'unnamed ' + e.tags.aeroway;
-        if (!strips.some((s) => Math.abs(s.d - d) < 0.6)) strips.push({ d: d, short: (e.tags.ref || 'strip') + ' ' + d.toFixed(1) + ' mi ' + bearing(p, c), label: nm + ' (OSM ' + e.tags.aeroway + ') ' + d.toFixed(1) + ' mi ' + bearing(p, c) });
+        const t = e.tags, kind = t.aeroway === 'airstrip' ? 'strip' : 'airfield';
+        const mil = t.military === 'airfield' || /military/.test(t['aerodrome:type'] || '') || /\b(army|air force|naval|AAF|AFB)\b/i.test(t.name || '');
+        const nm = t.name || t.icao || t['faa'] || t.ref || 'unnamed ' + kind;
+        const code = t.icao || t['faa'] || t.ref || '';
+        const dir = d.toFixed(1) + ' mi ' + bearing(p, c);
+        if (!strips.some((s) => Math.abs(s.d - d) < 0.6)) strips.push({ d: d, mil: mil, short: (code || nm) + (mil ? ' (mil)' : code ? '' : ' (' + kind + ')') + ' ' + dir, label: nm + (code && nm !== code ? ' ' + code : '') + ' (' + (mil ? 'military ' : '') + kind + ', OSM) ' + dir });
       }
     }
     strips.sort((a, b) => a.d - b.d);
@@ -1240,6 +1285,28 @@ footer{max-width:760px;margin:0 auto;padding:4px 16px 24px;font-size:12px;color:
     else out.text.SS_NearbyAirports = aptOk ? 'None charted in 10 mi; ask locally about private strips and heliports' : 'FAA airport lookup failed; check by hand';
     out.brief.push(['Airports (10 mi)', strips.length ? strips.slice(0, 8).map((s) => s.label).join('; ') + (strips.length > 8 ? '; and ' + (strips.length - 8) + ' more within 10 mi' : '') + (aptOk ? '' : '. FAA lookup failed, list may be incomplete.') : (aptOk ? 'None charted' : 'Lookup failed. Check by hand.')]);
     const nearestStrip = strips.length ? strips[0].d : 99;
+
+    // --- military land (OSM) ---
+    if (osm) {
+      const inside = [], near = [];
+      for (const e of osm) {
+        const t = e.tags || {};
+        if (!(t.landuse === 'military' || t.military)) continue;
+        if (t.aeroway) continue;
+        const nm = t.name || t.official_name || 'military land';
+        if (e.type === 'area') { if (inside.indexOf(nm) < 0) inside.push(nm); }
+        else if (t.landuse === 'military' && near.indexOf(nm) < 0) near.push(nm);
+      }
+      const nearOnly = near.filter((n) => inside.indexOf(n) < 0);
+      if (inside.length) {
+        out.warnings.unshift('This pin is on a military installation (' + inside.join(', ') + '). FAA rules are not enough here: you need the installation\'s own written permission to fly, and many bases ban drones outright. Contact the base before planning a flight.');
+        out.brief.push(['Military land', 'Pin is inside ' + inside.join(', ') + '. Base permission needed on top of FAA rules.']);
+        out.text.SS_Notes = (out.text.SS_Notes ? out.text.SS_Notes + ' ' : '') + 'Pin is on a military installation (' + inside.join(', ') + '): written base permission needed on top of FAA rules.';
+      } else if (nearOnly.length) {
+        out.warnings.push('Military land within 1 mi (' + nearOnly.join(', ') + '). Do not cross onto it without the installation\'s permission.');
+        out.brief.push(['Military land', nearOnly.join(', ') + ' within 1 mi; pin is outside it.']);
+      } else out.brief.push(['Military land', 'None mapped at or within 1 mi of the pin (OSM)']);
+    } else out.brief.push(['Military land', 'Check failed (map data). Confirm the pin is not on a military base.']);
 
     // --- obstacles ---
     const obs = [];
@@ -1440,16 +1507,25 @@ footer{max-width:760px;margin:0 auto;padding:4px 16px 24px;font-size:12px;color:
   // ---------- fetching (browser) ----------
   async function fetchAll(p, opts, onProgress) {
     const u = urls(p), data = {};
+    // The FAA map service (ArcGIS) now and then drops a burst of requests or answers with a
+    // transient error, so its lookups get two more tries with a short pause before they count as failed.
     const get = async (key, url, init, ms) => {
-      try {
-        const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), ms || 20000);
-        const r = await fetch(url, Object.assign({ signal: ctl.signal, headers: { Accept: 'application/geo+json, application/json' } }, init || {}));
-        clearTimeout(tm);
-        if (!r.ok) throw new Error(key + ' HTTP ' + r.status);
-        const j = await r.json();
-        if (j && j.error) throw new Error(key + ' ' + (j.error.message || 'service error'));
-        data[key] = j;
-      } catch (e) { data[key] = e instanceof Error ? e : new Error(String(e)); }
+      const tries = /arcgis\.com\//.test(url) ? 3 : 1;
+      for (let i = 0; i < tries; i++) {
+        try {
+          const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), ms || 20000);
+          const r = await fetch(url, Object.assign({ signal: ctl.signal, headers: { Accept: 'application/geo+json, application/json' } }, init || {}));
+          clearTimeout(tm);
+          if (!r.ok) throw new Error(key + ' HTTP ' + r.status);
+          const j = await r.json();
+          if (j && j.error) throw new Error(key + ' ' + (j.error.message || 'service error'));
+          data[key] = j;
+          break;
+        } catch (e) {
+          data[key] = e instanceof Error ? e : new Error(String(e));
+          if (i < tries - 1) await new Promise((res) => setTimeout(res, i ? 4000 : 1500));
+        }
+      }
       if (onProgress) onProgress(key, !(data[key] instanceof Error));
     };
     await Promise.all([
@@ -1459,7 +1535,7 @@ footer{max-width:760px;margin:0 auto;padding:4px 16px 24px;font-size:12px;color:
         if (pr) await Promise.all([pr.county ? get('nwsCounty', pr.county) : null, pr.forecastGridData ? get('grid', pr.forecastGridData) : null]);
       })(),
       get('airspace', u.airspace), get('laanc', u.laanc), get('dof', u.dof), get('airports', u.airports),
-      get('sua', u.sua), get('nda', u.nda), get('prohibited', u.prohibited), get('nsufr', u.nsufr), get('stadiums', u.stadiums),
+      get('sua', u.sua), get('suaNear', u.suaNear), get('nda', u.nda), get('prohibited', u.prohibited), get('nsufr', u.nsufr), get('stadiums', u.stadiums),
       get('kp', u.kp), get('tfr', u.tfr, null, 25000),
       (async () => {
         // Public Overpass servers are often busy. Start the main one; if it fails, or has not
@@ -1659,7 +1735,7 @@ const tpl = { ss: null, fra: null, ssName: 'built-in', fraName: 'built-in' };
 const $ = (id) => document.getElementById(id);
 let last = null, lastName = '';
 
-const LABELS = { nwsPoints: 'NWS point', nwsCounty: 'County', grid: 'Forecast', airspace: 'Airspace', laanc: 'LAANC grid', dof: 'Obstacles', airports: 'Airports', sua: 'SUA', nda: 'Defense areas', prohibited: 'Prohibited', nsufr: 'Security areas', stadiums: 'Stadiums', kp: 'Kp', tfr: 'TFRs', overpass: 'Power lines (OSM)', metar: 'Airport obs' };
+const LABELS = { nwsPoints: 'NWS point', nwsCounty: 'County', grid: 'Forecast', airspace: 'Airspace', laanc: 'LAANC grid', dof: 'Obstacles', airports: 'Airports', sua: 'SUA', suaNear: 'SUA nearby', nda: 'Defense areas', prohibited: 'Prohibited', nsufr: 'Security areas', stadiums: 'Stadiums', kp: 'Kp', tfr: 'TFRs', overpass: 'Power lines (OSM)', metar: 'Airport obs' };
 function setStatus(map) {
   $('status').innerHTML = Object.entries(map).map(([k, v]) => '<span class="src ' + v + '">' + (LABELS[k] || k) + '</span>').join('');
 }
@@ -1756,7 +1832,7 @@ $('go').onclick = async () => {
     const data = await SiteBrief.fetchAll(p, opts, (k, ok) => { st[k] = ok ? 'ok' : 'fail'; setStatus(st); });
     last = SiteBrief.buildBrief(data, opts);
     lastName = (opts.missionId || (p.lat.toFixed(4) + '_' + p.lon.toFixed(4))).replace(/[^\w.-]+/g, '_');
-    $('warns').innerHTML = last.warnings.map((w) => '<div class="warn">' + esc(w) + '</div>').join('');
+    $('warns').innerHTML = last.warnings.map((w) => '<div class="warn' + (/^(Airspace NOT checked|This pin is on a military|Special airspace at this pin)/.test(w) ? ' stop' : '') + '">' + esc(w) + '</div>').join('');
     $('brief').innerHTML = last.page.lines.map(([k, v]) => '<tr><td>' + esc(k) + '</td><td>' + (k === 'Map' && v === last.mapUrl
       ? '<a class="brief-link" href="' + esc(v) + '" target="_blank" rel="noopener">Open the pin in Google Maps</a>' : esc(v)) + '</td></tr>').join('');
     showLaanc(last.laanc, p);
@@ -1792,8 +1868,8 @@ function showLaanc(l, p) {
     note = 'Class E starts at ' + l.above.toLocaleString('en-US') + ' ft here. Below that, no LAANC is needed. To fly higher, copy the coordinates and request it in one of these apps.';
     btns = apps;
   } else {
-    title = 'LAANC: check the airspace';
-    note = 'The airspace lookup failed. If the pin is in controlled airspace, request LAANC in one of these apps.';
+    title = 'Airspace not checked: do not fly yet';
+    note = 'The FAA airspace lookup failed, so this pin\'s airspace is unknown. Tap Build brief again, or confirm the airspace in one of these apps before you fly.';
     btns = apps;
   }
   $('laancTitle').textContent = title;

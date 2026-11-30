@@ -1238,7 +1238,7 @@ footer{max-width:760px;margin:0 auto;padding:4px 16px 24px;font-size:12px;color:
     if (!aptOk) out.warnings.push('FAA airport lookup failed. Check airports by hand.');
     if (strips.length) out.text.SS_NearbyAirports = strips.slice(0, 3).map((s) => s.short).join('; ') + (aptOk ? '' : '; FAA lookup failed, check by hand');
     else out.text.SS_NearbyAirports = aptOk ? 'None charted in 10 mi; ask locally about private strips and heliports' : 'FAA airport lookup failed; check by hand';
-    out.brief.push(['Airports (10 mi)', strips.length ? strips.map((s) => s.label).join('; ') + (aptOk ? '' : '. FAA lookup failed, list may be incomplete.') : (aptOk ? 'None charted' : 'Lookup failed. Check by hand.')]);
+    out.brief.push(['Airports (10 mi)', strips.length ? strips.slice(0, 8).map((s) => s.label).join('; ') + (strips.length > 8 ? '; and ' + (strips.length - 8) + ' more within 10 mi' : '') + (aptOk ? '' : '. FAA lookup failed, list may be incomplete.') : (aptOk ? 'None charted' : 'Lookup failed. Check by hand.')]);
     const nearestStrip = strips.length ? strips[0].d : 99;
 
     // --- obstacles ---

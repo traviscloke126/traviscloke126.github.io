@@ -41,7 +41,7 @@ Serving Hutchinson, Reno County, and the surrounding counties. Have these four t
       <label class="avq-field">Farm or business (optional)<input name="business" maxlength="160" autocomplete="organization"></label>
       <label class="avq-field">Email *<input name="email" type="email" required maxlength="200" autocomplete="email"></label>
       <label class="avq-field">Phone<input name="phone" type="tel" maxlength="40" autocomplete="tel"></label>
-      <label class="avq-field avq-wide">1. Where is it? *<input name="location" required maxlength="500" placeholder="Address, nearest town and road, section/township, or GPS"></label>
+      <label class="avq-field avq-wide">1. Where is it? *<input name="location" required maxlength="500" data-address-suggest placeholder="Start typing an address or town, or describe the spot"><span class="avq-hint">Pick a match to pin it on the map. No match for a field? Just type the nearest road, section/township, or GPS.</span></label>
       <label class="avq-field avq-wide">2. How big is it?<input name="size" maxlength="200" placeholder="e.g. 160 acres, a 120-ft grain leg, 2 roofs"></label>
       <fieldset class="avq-field avq-wide avq-checks">
         <legend>3. What do you need?</legend>
@@ -77,6 +77,8 @@ Serving Hutchinson, Reno County, and the surrounding counties. Have these four t
   #av-quote .avq-checks legend { padding:0 6px; }
   #av-quote .avq-checks label { display:flex; align-items:flex-start; gap:8px; font-weight:400; margin:6px 0; }
   #av-quote .avq-checks input { margin-top:0.3em; flex:none; }
+  #av-quote .avq-hint { font-size:0.78rem; font-weight:400; color:#9EB1C2; order:3; }
+  #av-quote .avq-field .avaddr-list, #av-quote .avq-field .avaddr-note { order:2; }
   #av-quote .avq-hp { position:absolute; left:-10000px; width:1px; height:1px; overflow:hidden; }
   #av-quote #avq-submit { margin-top:1.25rem; background:#2563eb; color:#fff; border:0; padding:12px 24px; border-radius:4px; font:inherit; font-weight:bold; text-transform:uppercase; cursor:pointer; }
   #av-quote #avq-submit:disabled { background:#4b5563; cursor:wait; }
@@ -87,6 +89,7 @@ Serving Hutchinson, Reno County, and the surrounding counties. Have these four t
   }
 </style>
 
+<script src="{{ '/assets/address-suggest.js' | relative_url }}"></script>
 <script>
 (function () {
   var ENDPOINT = "https://portal.apexvectoruas.com/_api/public/quote_request";
@@ -129,6 +132,7 @@ Serving Hutchinson, Reno County, and the surrounding counties. Have these four t
       services: f.getAll("services"), timing: (f.get("timing") || "").trim(),
       siteNotes: (f.get("siteNotes") || "").trim(), website: f.get("website") || "", startedAt: startedAt
     };
+    if (window.ApexAddress) window.ApexAddress.addTo(data, form.elements.location);
     if (!data.name || !data.email || !data.location) {
       showError("Please fill in your name, email, and where the job is.");
       return;

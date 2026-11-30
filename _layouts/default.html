@@ -449,7 +449,8 @@
 
           <div class="form-group">
             <label for="intake-location">Location *</label>
-            <input type="text" id="intake-location" placeholder="Address, nearest town, or section/township" required>
+            <input type="text" id="intake-location" data-address-suggest maxlength="500" placeholder="Start typing an address or town" required>
+            <p style="font-size:0.75rem; color:#8b98a5; margin:4px 0 0;">Pick a match to pin it, or just type the nearest road, section/township, or GPS.</p>
           </div>
 
           <div class="form-row">
@@ -521,6 +522,7 @@
 
     </div>
   </div>
+  <script src="{{ '/assets/address-suggest.js' | relative_url }}"></script>
   <!-- DYNAMIC WINDOW OPERATIONS & TRANSMISSION SCRIPT -->
   <script>
     const globalModal = document.getElementById('missionModal');
@@ -640,6 +642,7 @@
         services: INTAKE_SERVICES[dataType] || [],
         timing: "", siteNotes: siteNotes, website: honeypot, startedAt: intakeStartedAt
       };
+      if (window.ApexAddress) window.ApexAddress.addTo(payload, document.getElementById('intake-location'));
 
       const mailtoHref = "mailto:travis@apexvectoruas.com?subject=" + encodeURIComponent("Quote Request - Apex Vector LLC") +
         "&body=" + encodeURIComponent(

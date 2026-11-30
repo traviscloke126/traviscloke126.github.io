@@ -1919,7 +1919,9 @@ async function copyText(t) {
 
 
 // ---- downloads: in-app browsers (Facebook, Instagram...) can't save files made on the page ----
-const UA = navigator.userAgent || '';
+// ?iabtest=fb-ios (or fb-android, ig-ios, ig-android) previews the in-app browser help on any device
+const IAB_TEST = { 'fb-ios': 'iPhone [FBAN/FBIOS;FBAV/490]', 'fb-android': 'Linux; Android 14; wv) [FB_IAB/FB4A;FBAV/494]', 'ig-ios': 'iPhone Instagram 360', 'ig-android': 'Linux; Android 14; wv) Instagram 360 Android' }[new URLSearchParams(location.search).get('iabtest')];
+const UA = IAB_TEST || navigator.userAgent || '';
 const IS_IOS = /iPhone|iPad|iPod/i.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const IS_ANDROID = /Android/i.test(UA);
 const IAB_NAME = /Instagram/i.test(UA) ? 'Instagram' : /FBAN|FBAV|FB_IAB|FBIOS|FB4A|FBMD|Messenger/i.test(UA) ? 'Facebook' :

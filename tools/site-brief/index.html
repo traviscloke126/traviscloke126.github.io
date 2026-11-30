@@ -946,13 +946,9 @@ a{color:inherit}
       'nwr(around:1600,' + ll + ')[power=generator]["generator:source"=wind];' +
       ');out tags geom 400;' +
       'nwr(around:8000,' + ll + ')[aeroway~"^(aerodrome|airstrip)$"];' +
-      'out tags center 50;';
-  }
-  // Is the pin inside a mapped military installation? Kept apart from the power-line query
-  // because big base outlines can make that query slow, and is_in alone answers fast.
-  function militaryQuery(p) {
-    const ll = p.lat.toFixed(5) + ',' + p.lon.toFixed(5);
-    return '[out:json][timeout:15];is_in(' + ll + ')->.inside;(area.inside[landuse=military];area.inside[military~"^(base|airfield|range|training_area|danger_area|naval_base)$"];);out tags;';
+      'out tags center 50;' +
+      // is the pin inside a mapped military installation? (area lookup, fast)
+      'is_in(' + ll + ')->.inside;(area.inside[landuse=military];area.inside[military~"^(base|airfield|range|training_area|danger_area|naval_base)$"];);out tags;';
   }
 
   // ---------- NWS gridpoint helpers ----------
@@ -1290,7 +1286,7 @@ a{color:inherit}
     const nearestStrip = strips.length ? strips[0].d : 99;
 
     // --- military land (OSM) ---
-    const milOsm = ok(data.milOsm) ? data.milOsm.elements || [] : null;
+    const milOsm = osm;
     if (milOsm) {
       const inside = [], near = [];
       for (const e of milOsm) {
@@ -1308,7 +1304,7 @@ a{color:inherit}
       } else out.brief.push(['Military land', 'Pin is not inside a mapped military installation (OSM). Check the map edges if you are close to one.']);
     } else {
       out.brief.push(['Military land', 'Check failed (map data). Confirm the pin is not on a military base.']);
-      out.warnings.push('Military base check (OpenStreetMap) failed. Confirm the pin is not on a military installation before planning.' + (data.milOsmLog && data.milOsmLog.length ? ' Servers tried: ' + data.milOsmLog.join('; ') + '.' : ''));
+      out.warnings.push('Military base check (OpenStreetMap) failed with the power line lookup. Confirm the pin is not on a military installation before planning.');
     }
 
     // --- obstacles ---
@@ -1592,13 +1588,7 @@ a{color:inherit}
       get('airspace', u.airspace), get('laanc', u.laanc), get('dof', u.dof), get('airports', u.airports),
       get('sua', u.sua), get('suaNear', u.suaNear), get('nda', u.nda), get('prohibited', u.prohibited), get('nsufr', u.nsufr), get('stadiums', u.stadiums),
       get('kp', u.kp), get('tfr', u.tfr, null, 25000),
-      (async () => {
-        // one map server at a time: public servers turn away a second query from the same browser
-        await runOverpass('overpass', overpassQuery(p), u.overpassMirrors);
-        const okHost = (data.overpassLog || []).filter((l) => / ok /.test(l)).map((l) => l.split(' ')[0])[0];
-        const first = u.overpassMirrors.filter((m) => okHost && m.split('/')[2] === okHost);
-        await runOverpass('milOsm', militaryQuery(p), first.concat(u.overpassMirrors.filter((m) => first.indexOf(m) < 0)));
-      })()
+      runOverpass('overpass', overpassQuery(p), u.overpassMirrors)
     ]);
     if (!opts.flightDate) {
       let id = 'KHUT', best = 1e9;
@@ -1743,7 +1733,7 @@ const tpl = { ss: null, fra: null, ssName: 'built-in Rev 2.0', fraName: 'built-i
 const $ = (id) => document.getElementById(id);
 let last = null, lastName = '';
 
-const LABELS = { nwsPoints: 'NWS point', nwsCounty: 'County', grid: 'Forecast', airspace: 'Airspace', laanc: 'LAANC grid', dof: 'Obstacles', airports: 'Airports', sua: 'SUA', suaNear: 'SUA nearby', nda: 'Defense areas', prohibited: 'Prohibited', nsufr: 'Security areas', stadiums: 'Stadiums', kp: 'Kp', tfr: 'TFRs', overpass: 'Power lines (OSM)', milOsm: 'Military land (OSM)', metar: 'Airport obs' };
+const LABELS = { nwsPoints: 'NWS point', nwsCounty: 'County', grid: 'Forecast', airspace: 'Airspace', laanc: 'LAANC grid', dof: 'Obstacles', airports: 'Airports', sua: 'SUA', suaNear: 'SUA nearby', nda: 'Defense areas', prohibited: 'Prohibited', nsufr: 'Security areas', stadiums: 'Stadiums', kp: 'Kp', tfr: 'TFRs', overpass: 'Power lines (OSM)', metar: 'Airport obs' };
 function setStatus(map) {
   $('status').innerHTML = Object.entries(map).map(([k, v]) => '<span class="src ' + v + '">' + (LABELS[k] || k) + '</span>').join('');
 }

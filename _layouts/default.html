@@ -490,9 +490,15 @@
 
           <div class="form-group">
             <label for="intake-notes">Timeline & notes</label>
-            <textarea id="intake-notes" rows="3" placeholder="Preferred dates, deadlines, gates, livestock, power lines..."></textarea>
+            <textarea id="intake-notes" rows="3" maxlength="1500" placeholder="Preferred dates, deadlines, gates, livestock, power lines..."></textarea>
           </div>
 
+          <!-- spam trap: hidden from people, bots fill it in -->
+          <div aria-hidden="true" style="position:absolute; left:-10000px; width:1px; height:1px; overflow:hidden;">
+            <label for="intake-website">Website</label>
+            <input type="text" id="intake-website" name="website" tabindex="-1" autocomplete="off">
+          </div>
+          <p id="intake-error" role="alert" style="display:none; color:#ff8a80; font-size:0.9rem; margin:0 0 1rem;"></p>
           <button type="submit" id="submitIntakeForm">Send Request</button>
           <p style="font-size: 0.75rem; color: #8b98a5; margin: 0.75rem 0 0; text-align: center;">
             We use your information only to respond to this request. See our <a href="{{ '/privacy.html' | relative_url }}" style="color: #FFB300;">Privacy Policy</a>.
@@ -560,42 +566,92 @@
     // ========================================================
     const POWERFORM_URL = "";
 
-    // ASYNCHRONOUS BACKGROUND API ENGINE ROUTING
+    // QUOTE REQUESTS GO STRAIGHT TO THE CUSTOMER PORTAL
+    // The portal creates (or adds to) the Prospect client file, adds the request to
+    // its Requests page, emails Travis, and emails the customer a confirmation.
+    const QUOTE_ENDPOINT = "https://portal.apexvectoruas.com/_api/public/quote_request";
+    const intakeStartedAt = Date.now();
+    const intakeError = document.getElementById('intake-error');
+    // Popup choices -> the portal's service keys
+    const INTAKE_SERVICES = {
+      "2D High-Res Orthomosaic Map": ["field_map", "crop_health"],
+      "3D Photogrammetry / Volumetric": ["model_stockpile"],
+      "Roof / Structure / Tower Inspection": ["inspection"],
+      "Cinematic 4K Marketing Media": ["media"]
+    };
+
+    // The server's message goes in as plain text; only the email link is built here.
+    function showIntakeError(message, mailtoHref) {
+      intakeError.textContent = message + " ";
+      if (mailtoHref) {
+        intakeError.appendChild(document.createTextNode("You can "));
+        const a = document.createElement('a');
+        a.href = mailtoHref;
+        a.style.color = "#FFB300";
+        a.textContent = "send it by email instead";
+        intakeError.appendChild(a);
+        intakeError.appendChild(document.createTextNode("."));
+      }
+      intakeError.style.display = 'block';
+    }
+
+    document.addEventListener('click', function(event) {
+      if (event.target && event.target.closest('.trigger-quote-modal')) intakeError.style.display = 'none';
+    });
+
     intakeFormInstance.addEventListener('submit', function(e) {
       e.preventDefault();
+      intakeError.style.display = 'none';
 
       // Read EVERYTHING before the form is reset
       const clientName = document.getElementById('intake-name').value.trim();
       const clientEmail = document.getElementById('intake-email').value.trim();
-      const clientPhone = document.getElementById('intake-phone').value.trim() || "Not Provided";
+      const clientPhone = document.getElementById('intake-phone').value.trim();
       const targetLoc = document.getElementById('intake-location').value.trim();
-      const assetScale = document.getElementById('intake-scale').value.trim() || "Not Provided";
+      const assetScale = document.getElementById('intake-scale').value.trim();
       const dataType = document.getElementById('intake-data').value;
+      const dataLabel = document.getElementById('intake-data').selectedOptions[0].textContent.trim();
       const rawNotes = document.getElementById('intake-notes').value.trim();
       const usbActive = document.getElementById('req-usb-drive').checked;
       const paperActive = document.getElementById('req-paper-log').checked;
+      const honeypot = document.getElementById('intake-website').value;
 
-      const usbStatus = usbActive ? "[X] USB drive for the cab" : "[ ] USB drive for the cab";
-      const paperStatus = paperActive ? "[X] Printed flight log" : "[ ] Printed flight log";
-      const deliverables = "[X] Digital download | " + usbStatus + " | " + paperStatus +
-        ((usbActive || paperActive) ? "  (physical item requested: check sales tax)" : "");
-      const flightNotes = rawNotes || "None Specified";
+      const extras = [];
+      if (usbActive) extras.push("USB drive for the cab");
+      if (paperActive) extras.push("Printed flight log");
 
       // Estimate the visitor built on the ROI calculator (saved for this browser tab,
-      // only after they entered their own numbers). Otherwise "Not calculated".
-      let estimatedValue = "Not calculated";
+      // only after they entered their own numbers).
+      let estimatedValue = "";
       try {
         const est = JSON.parse(sessionStorage.getItem('apexEstimate') || "null");
         if (est && est.total) estimatedValue = est.total + " (ROI calculator: " + est.service + ", " + est.scale + ")";
       } catch (err) { /* storage blocked */ }
 
+      const noteParts = [];
+      if (rawNotes) noteParts.push(rawNotes);
+      if (extras.length) noteParts.push("Also wants: " + extras.join(", ") + " (physical item requested: check sales tax)");
+      if (estimatedValue) noteParts.push("Website estimate: " + estimatedValue);
+      const siteNotes = noteParts.join("\n").slice(0, 2000);
+
+      const payload = {
+        name: clientName, business: "", email: clientEmail, phone: clientPhone,
+        location: targetLoc, size: assetScale,
+        services: INTAKE_SERVICES[dataType] || [],
+        timing: "", siteNotes: siteNotes, website: honeypot, startedAt: intakeStartedAt
+      };
+
+      const mailtoHref = "mailto:travis@apexvectoruas.com?subject=" + encodeURIComponent("Quote Request - Apex Vector LLC") +
+        "&body=" + encodeURIComponent(
+          "Name / Business: " + clientName + "\nEmail: " + clientEmail + "\nPhone: " + clientPhone +
+          "\nLocation: " + targetLoc + "\nSize: " + assetScale + "\nWhat I need: " + dataLabel +
+          "\nNotes: " + siteNotes);
+
       submitBtn.innerText = "SENDING...";
-      submitBtn.style.background = "#4b5563";
       submitBtn.disabled = true;
 
       function resetButton() {
         submitBtn.innerText = "Send Request";
-        submitBtn.style.background = "#2563eb";
         submitBtn.disabled = false;
       }
 
@@ -603,46 +659,25 @@
       // then point it at the PowerForm once the intake is delivered.
       const contractTab = POWERFORM_URL ? window.open('', '_blank') : null;
 
-      fetch("https://formsubmit.co/ajax/apexvectoruas@gmail.com", {
+      fetch(QUOTE_ENDPOINT, {
         method: "POST",
-        headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify({
-          "_subject": "UAS Mission Request - " + clientName,
-          "_replyto": clientEmail,
-          "System ID Source": "APEX VECTOR SYSTEM RE-ROUTE ENGINE",
-          "Name / Organization": clientName,
-          "Contact Email": clientEmail,
-          "Contact Phone": clientPhone,
-          "Target Location / Coordinates": targetLoc,
-          "Target Asset Scale": assetScale,
-          "Requested Data Product": dataType,
-          "Deliverable Requirements": deliverables,
-          "Estimated Contract Value": estimatedValue,
-          "Flight Crew Constraints & Notes": flightNotes
-        })
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
       })
-      .then(response => {
-        if (!response.ok) throw new Error("HTTP " + response.status);
-        return response.json();
+      .then(function (r) {
+        return r.json().catch(function () { return null; }).then(function (j) { return { ok: r.ok, j: j }; });
       })
-      .then(() => {
+      .then(function (res) {
+        if (!res.ok || !res.j || !res.j.ok) {
+          throw { userMessage: res.j && typeof res.j.error === "string" ? res.j.error : "Something went wrong sending your request." };
+        }
         intakeFormInstance.reset();
         resetButton();
         formContentBlock.style.display = 'none';
         thankYouBlock.style.display = 'block';
 
         if (contractTab) {
-          const absoluteDataLog =
-            "=========================================\n" +
-            "PROJECT VOLUME : " + assetScale + "\n" +
-            "ESTIMATED VALUE: " + estimatedValue + "\n" +
-            "-----------------------------------------\n" +
-            "DELIVERABLE REQ: " + deliverables + "\n" +
-            "CLIENT NOTES   : " + flightNotes + "\n" +
-            "=========================================";
           const params = [
-            'DataTransitLog=' + encodeURIComponent(absoluteDataLog),
-            'ProjectValuation=' + encodeURIComponent(estimatedValue.split(" ")[0].replace(/[^0-9.]/g, "")),
             'ClientName=' + encodeURIComponent(clientName),
             'ClientEmail=' + encodeURIComponent(clientEmail)
           ];
@@ -650,11 +685,10 @@
           contractTab.location.href = POWERFORM_URL + joiner + params.join('&');
         }
       })
-      .catch(error => {
-        console.error("Transmission Error Grid Failure:", error);
+      .catch(function (ex) {
         if (contractTab) contractTab.close();
         resetButton();
-        alert("Your request could not be sent. Please try again, or email travis@apexvectoruas.com directly.");
+        showIntakeError(ex && ex.userMessage ? ex.userMessage : "Couldn't reach the server.", mailtoHref);
       });
     });
  </script>

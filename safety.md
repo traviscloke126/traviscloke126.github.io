@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Airworthiness & Safety
-description: "How Apex Vector LLC keeps every drone job safe: Army aviation maintenance habits, OSHA 511 training, marked safety boundaries, airspace authorization, and a scored risk check before every flight."
+description: "How Apex Vector LLC keeps every drone job safe: Army aviation maintenance habits, OSHA 511 and FEMA ICS-100 training, marked safety boundaries, airspace authorization, and a scored risk check before every flight."
 ---
 
 # Safety Comes First, Every Flight
@@ -23,6 +23,14 @@ Drone work often happens on job sites, farms, and industrial property that run t
 *   **Credential:** OSHA #511, Standards for General Industry
 *   **Issued by:** Midwest OSHA Education Centers / National Safety Council / Barton Community College
 *   **Hours:** 2.6 Continuing Education Units covering compliance, hazard identification, and site risk.
+
+<p style="margin-top: 24px;"></p>
+
+*   **Credential:** FEMA IS-100.c, Introduction to the Incident Command System (ICS-100)
+*   **Issued by:** FEMA Emergency Management Institute
+*   **Completed:** December 2026, 0.2 IACET Continuing Education Units
+
+ICS is the system fire departments, emergency managers, and response crews use to run an incident. If a job ties into storm cleanup or an emergency scene, I know how the chain of command works and how to fit into it.
 
 I'm glad to work alongside your safety director, project manager, or foreman, and follow your site rules.
 

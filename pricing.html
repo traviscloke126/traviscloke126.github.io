@@ -8,7 +8,7 @@ description: "Published drone service rates for Apex Vector LLC: per-acre crop-h
 <p>Straightforward, published prices. No surprise fees. Mapping is priced by the acre, inspections by the structure, and photo and video work by the hour. Every rate is listed below, and the estimator gives you a ballpark in seconds.</p>
 
 <h3>How Payment Works</h3>
-<p>Every job is billed in three steps, <strong>30% / 40% / 30%</strong>, so you only pay as the work gets done.</p>
+<p>Every job is billed in three steps, <strong><span data-apex-price="phase-1">30%</span> / <span data-apex-price="phase-2">40%</span> / <span data-apex-price="phase-3">30%</span></strong>, so you only pay as the work gets done.</p>
 
 <table style="width: 100%; border-collapse: collapse; margin: 20px 0; background: #161b22; border: 1px solid #30363d;">
   <thead>
@@ -21,17 +21,17 @@ description: "Published drone service rates for Apex Vector LLC: per-acre crop-h
   <tbody>
     <tr style="border-bottom: 1px solid #30363d;">
       <td style="padding: 10px; font-weight: bold;">1. Booking</td>
-      <td style="padding: 10px; color: #ffb300;">30%</td>
+      <td style="padding: 10px; color: #ffb300;"><span data-apex-price="phase-1">30%</span></td>
       <td style="padding: 10px; color: #8b949e;">When you sign the service agreement. Holds your flight date and covers flight planning, airspace authorization, and the site walk.</td>
     </tr>
     <tr style="border-bottom: 1px solid #30363d;">
       <td style="padding: 10px; font-weight: bold;">2. Flying Done</td>
-      <td style="padding: 10px; color: #ffb300;">40%</td>
+      <td style="padding: 10px; color: #ffb300;"><span data-apex-price="phase-2">40%</span></td>
       <td style="padding: 10px; color: #8b949e;">When the flying is finished and post-flight checks are done at your site.</td>
     </tr>
     <tr>
       <td style="padding: 10px; font-weight: bold;">3. Files Ready</td>
-      <td style="padding: 10px; color: #ffb300;">30%</td>
+      <td style="padding: 10px; color: #ffb300;"><span data-apex-price="phase-3">30%</span></td>
       <td style="padding: 10px; color: #8b949e;">Due when your processed deliverables are ready. Files are released once payment clears.</td>
     </tr>
   </tbody>
@@ -94,16 +94,16 @@ description: "Published drone service rates for Apex Vector LLC: per-acre crop-h
   <div style="background: #161b22; border: 1px solid #30363d; padding: 15px; border-radius: 6px;">
     <h5 style="margin: 0 0 10px 0; color: #f0f6fc; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.5px;">📋 Payment Schedule</h5>
     <div style="display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 0.9rem;">
-      <span>At booking (30%):</span>
+      <span>At booking (<span data-apex-price="phase-1">30%</span>):</span>
       <span id="splitPhase1" style="font-weight: 600; color: #f0f6fc;">$0.00</span>
     </div>
     
    <div style="display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 0.9rem;">
-      <span>When flying is done (40%):</span>
+      <span>When flying is done (<span data-apex-price="phase-2">40%</span>):</span>
       <span id="splitPhase2" style="font-weight: 600; color: #f0f6fc;">$0.00</span>
     </div>
     <div style="display: flex; justify-content: space-between; font-size: 0.9rem;">
-      <span>When files are ready (30%):</span>
+      <span>When files are ready (<span data-apex-price="phase-3">30%</span>):</span>
       <span id="splitPhase3" style="font-weight: 600; color: #f0f6fc;">$0.00</span>
     </div>
   </div>
@@ -112,7 +112,6 @@ description: "Published drone service rates for Apex Vector LLC: per-acre crop-h
   </p>
 </div>
 
-<script src="{{ '/assets/apex-pricing.js' | relative_url }}"></script>
 <script>
 // ==========================================
 // 🛸 1. ADDED: MISSING ANIMATION GRAPHICS LOOP ENGINE
@@ -250,12 +249,14 @@ function calculateEstimate() {
   document.getElementById('ledgerTotal').innerText = fmt(q.total);
 
   // Phase 3 absorbs any rounding so the three phases always add up to the total
-  const p1 = Math.round(q.total * 30) / 100;
-  const p2 = Math.round(q.total * 40) / 100;
-  document.getElementById('splitPhase1').innerText = fmt(p1);
-  document.getElementById('splitPhase2').innerText = fmt(p2);
-  document.getElementById('splitPhase3').innerText = fmt(q.total - p1 - p2);
+  const parts = window.ApexPricing.split(q.total);
+  document.getElementById('splitPhase1').innerText = fmt(parts[0]);
+  document.getElementById('splitPhase2').innerText = fmt(parts[1]);
+  document.getElementById('splitPhase3').innerText = fmt(parts[2]);
 }
+
+// When the portal's rate card arrives with different prices, redo the estimate
+document.addEventListener('apexpricing:updated', calculateEstimate);
 
 // Boot up both matrices instantly on load
 calculateEstimate();
@@ -270,20 +271,20 @@ runGraphicsEngine();
 <p>Every rate below is what the estimator above uses. Volume tiers are applied in steps, so a larger job never costs less in total than a smaller one.</p>
 
 <h3>1. Agricultural Crop Health Mapping</h3>
-<p><strong>$5.00 / acre</strong> for the first 160 acres &bull; <strong>$4.00 / acre</strong> for acres 161&ndash;640 &bull; <strong>$3.25 / acre</strong> beyond 640<br>
-Includes the flight, a processed high-resolution orthomosaic, and a multispectral plant-health map (NDVI / NDRE). <strong>$350 job minimum.</strong><br>
+<p><span data-apex-price="ag-line"><strong>$5.00 / acre</strong> for the first 160 acres &bull; <strong>$4.00 / acre</strong> for acres 161&ndash;640 &bull; <strong>$3.25 / acre</strong> beyond 640</span><br>
+Includes the flight, a processed high-resolution orthomosaic, and a multispectral plant-health map (NDVI / NDRE). <strong><span data-apex-price="ag-min">$350</span> job minimum.</strong><br>
 <small style="color: #8b949e;">Flown with a DJI Mavic 3 Multispectral (near-infrared and red-edge bands, RTK positioning). Spray-ready zone files, in the format your agronomist or spray operator uses, are available on request.</small></p>
 
 <h3>2. Earthwork, Volumetrics &amp; Site Mapping</h3>
-<p><strong>$750 base</strong> covers sites up to 20 acres &bull; <strong>$30 / acre</strong> for acres 21&ndash;100 &bull; <strong>$15 / acre</strong> beyond 100<br>
+<p><span data-apex-price="earthwork-line"><strong>$750 base</strong> covers sites up to 20 acres &bull; <strong>$30 / acre</strong> for acres 21&ndash;100 &bull; <strong>$15 / acre</strong> beyond 100</span><br>
 Includes 2D orthomosaic, 3D model / elevation surface, and stockpile volume report where applicable.</p>
 
 <h3>3. Roof, Structure &amp; Tower Inspection</h3>
-<p><strong>$350</strong> for the first structure &bull; <strong>$175</strong> for each additional structure inspected on the same trip<br>
+<p><span data-apex-price="inspection-line"><strong>$350</strong> for the first structure &bull; <strong>$175</strong> for each additional structure inspected on the same trip</span><br>
 Includes close-range visual imagery and an annotated photo report.</p>
 
 <h3>4. Commercial &amp; Real Estate Media</h3>
-<p><strong>$150 / hour</strong> on site, <strong>2-hour minimum ($300)</strong><br>
+<p><span data-apex-price="media-line"><strong>$150 / hour</strong> on site, <strong>2-hour minimum ($300)</strong></span><br>
 Includes edited 4K stills and video clips delivered by download link.</p>
 
 <h3>Included With Every Mission</h3>

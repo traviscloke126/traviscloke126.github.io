@@ -32,7 +32,7 @@ Good data takes good flying conditions, and this is Kansas.
 
 * **The pilot makes the call.** If wind gusts, weather, or visibility make a flight unsafe or the data unreliable, the flight waits.
 * **Rescheduling.** Weather and safety delays move to the next good day. If an extra trip out to your site is needed, a remobilization fee applies as stated in your agreement, and I'll work with you on options when plans change.
-* **Billing in three steps:** 30% when you sign, 40% when the flying is done, and 30% when your files are ready. Completed steps stay billable.
+* **Billing in three steps:** <span data-apex-price="phase-1">30%</span> when you sign, <span data-apex-price="phase-2">40%</span> when the flying is done, and <span data-apex-price="phase-3">30%</span> when your files are ready. Completed steps stay billable.
 
 ## 4. Equipment
 

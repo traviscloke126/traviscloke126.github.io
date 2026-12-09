@@ -209,17 +209,17 @@ title: ROI Calculator
     <h4 style="margin: 0 0 10px 0; text-transform: uppercase; border-bottom: 1px solid #111; padding-bottom: 5px; font-weight: bold; font-size: 1rem;">Payment Schedule (3 Steps)</h4>
     <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; font-size: 0.85rem; text-align: center; margin-bottom: 25px;">
         <div style="border: 1px solid #ccc; padding: 12px; background: #fafafa; border-radius: 4px;">
-            <strong style="display: block; font-size: 0.9rem; text-transform: uppercase; margin-bottom: 4px; color: #333;">Step 1: Booking (30%)</strong>
+            <strong style="display: block; font-size: 0.9rem; text-transform: uppercase; margin-bottom: 4px; color: #333;">Step 1: Booking (<span data-apex-price="phase-1">30%</span>)</strong>
             <span style="color: #666; display: block; min-height: 32px; margin-bottom: 6px; line-height: 1.2;">Due at Signing &mdash; Planning &amp; Airspace</span>
             <span style="font-size: 1.1rem; font-weight: 800; color: #111;" id="proposal-phase-1">$648.00</span>
         </div>
         <div style="border: 1px solid #ccc; padding: 12px; background: #fafafa; border-radius: 4px;">
-            <strong style="display: block; font-size: 0.9rem; text-transform: uppercase; margin-bottom: 4px; color: #333;">Step 2: Flying Done (40%)</strong>
+            <strong style="display: block; font-size: 0.9rem; text-transform: uppercase; margin-bottom: 4px; color: #333;">Step 2: Flying Done (<span data-apex-price="phase-2">40%</span>)</strong>
             <span style="color: #666; display: block; min-height: 32px; margin-bottom: 6px; line-height: 1.2;">Due When In-Field Capture Is Complete</span>
             <span style="font-size: 1.1rem; font-weight: 800; color: #111;" id="proposal-phase-2">$864.00</span>
         </div>
         <div style="border: 1px solid #ccc; padding: 12px; background: #fafafa; border-radius: 4px;">
-            <strong style="display: block; font-size: 0.9rem; text-transform: uppercase; margin-bottom: 4px; color: #333;">Step 3: Files Ready (30%)</strong>
+            <strong style="display: block; font-size: 0.9rem; text-transform: uppercase; margin-bottom: 4px; color: #333;">Step 3: Files Ready (<span data-apex-price="phase-3">30%</span>)</strong>
             <span style="color: #666; display: block; min-height: 32px; margin-bottom: 6px; line-height: 1.2;">Due When Deliverables Are Ready</span>
             <span style="font-size: 1.1rem; font-weight: 800; color: #111;" id="proposal-phase-3">$648.00</span>
         </div>
@@ -227,12 +227,11 @@ title: ROI Calculator
 
     <!-- Operating Directives Ground Rules Footer -->
     <div style="font-size: 0.75rem; color: #555; border-top: 1px solid #111; padding-top: 10px; line-height: 1.4;">
-        <strong style="color: inherit;">ESTIMATE ONLY:</strong> Final pricing is confirmed after airspace review and an on-site pre-flight survey. Payments follow the Apex Vector Master Services Agreement: 30% at signing, 40% when in-field capture is complete, and 30% when deliverables are ready. Completed phases remain billable if weather or safety requires rescheduling, and data is released once the final payment clears.
+        <strong style="color: inherit;">ESTIMATE ONLY:</strong> Final pricing is confirmed after airspace review and an on-site pre-flight survey. Payments follow the Apex Vector Master Services Agreement: <span data-apex-price="phase-1">30%</span> at signing, <span data-apex-price="phase-2">40%</span> when in-field capture is complete, and <span data-apex-price="phase-3">30%</span> when deliverables are ready. Completed phases remain billable if weather or safety requires rescheduling, and data is released once the final payment clears.
     </div>
 </div>
 
 </div>
-<script src="{{ '/assets/apex-pricing.js' | relative_url }}"></script>
 <script>
 (function () {
     'use strict';
@@ -426,13 +425,12 @@ title: ROI Calculator
 
         // Proposal pricing — same engine and rates as the Rates & Options page
         var q = window.ApexPricing.quote(cfg.pricingProfile, units);
-        var p1Amt = Math.round(q.total * 30) / 100;
-        var p2Amt = Math.round(q.total * 40) / 100;
+        var parts = window.ApexPricing.split(q.total);
 
         setText('proposal-final-gross', formatToUSD(q.total));
-        setText('proposal-phase-1', formatToUSD(p1Amt));
-        setText('proposal-phase-2', formatToUSD(p2Amt));
-        setText('proposal-phase-3', formatToUSD(q.total - p1Amt - p2Amt));
+        setText('proposal-phase-1', formatToUSD(parts[0]));
+        setText('proposal-phase-2', formatToUSD(parts[1]));
+        setText('proposal-phase-3', formatToUSD(parts[2]));
 
         setText('proposal-calc-title-1', cfg.row1.title);
         setText('proposal-calc-unit-1', q.unitText);
@@ -613,5 +611,7 @@ title: ROI Calculator
 
     // Run once on load (inputs call processMatrixROI via inline oninput)
     window.processMatrixROI();
+    // When the portal's rate card arrives with different prices, redo the proposal
+    document.addEventListener('apexpricing:updated', window.processMatrixROI);
 })();
 </script>

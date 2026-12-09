@@ -53,7 +53,7 @@
     - q: "How much does it cost?"
       a: "Ag mapping is priced per acre, inspections per structure, and media by the hour, with a minimum charge for small jobs. Use the estimator on <a href=\"/pricing.html\">Rates &amp; Options</a> for a ballpark. Your final quote is confirmed after an airspace review and site survey."
     - q: "How does payment work?"
-      a: "Jobs are billed in three steps: 30% when you sign the agreement, 40% when the flying is done, and 30% when your files are ready. Your files are released once the final payment clears."
+      a: "Jobs are billed in three steps: <span data-apex-price=\"phase-1\">30%</span> when you sign the agreement, <span data-apex-price=\"phase-2\">40%</span> when the flying is done, and <span data-apex-price=\"phase-3\">30%</span> when your files are ready. Your files are released once the final payment clears."
 
 - section: "Scheduling & Weather"
   items:

@@ -18,13 +18,13 @@ I spent 10 years in the U.S. Army as a **CH-47 Chinook Helicopter Repairer and a
 
 Drone work often happens on job sites, farms, and industrial property that run their own safety programs. My training helps me fit right in with yours.
 
-<img src="/assets/images/Apex_Vector_OSHA_511.jpg" alt="Travis W Cloke OSHA 511 General Industry Certificate" style="max-width: 300px; width: 100%; height: auto; border-radius: 4px; border: 1px solid #d0d7de; margin: 15px 0; display: block;">
+<img src="/assets/images/Apex_Vector_OSHA_511.jpg" alt="Travis W Cloke OSHA 511 General Industry Certificate" width="600" height="450" style="max-width: 300px; width: 100%; height: auto; border-radius: 4px; border: 1px solid #d0d7de; margin: 15px 0; display: block;">
 
 *   **Credential:** OSHA #511, Standards for General Industry
 *   **Issued by:** Midwest OSHA Education Centers / National Safety Council / Barton Community College
 *   **Hours:** 2.6 Continuing Education Units covering compliance, hazard identification, and site risk.
 
-<a href="/assets/images/Apex_Vector_FEMA_ICS-100.jpg" target="_blank" rel="noopener" title="Open the full-size certificate"><img src="/assets/images/Apex_Vector_FEMA_ICS-100.jpg" alt="Travis W Cloke FEMA IS-100.c Incident Command System Certificate" loading="lazy" width="1400" height="1082" style="max-width: 300px; width: 100%; height: auto; border-radius: 4px; border: 1px solid #d0d7de; margin: 30px 0 15px; display: block;"></a>
+<img src="/assets/images/Apex_Vector_FEMA_ICS-100.jpg" alt="Travis W Cloke FEMA IS-100.c Incident Command System Certificate" loading="lazy" width="600" height="464" style="max-width: 300px; width: 100%; height: auto; border-radius: 4px; border: 1px solid #d0d7de; margin: 30px 0 15px; display: block;">
 
 *   **Credential:** FEMA IS-100.c, Introduction to the Incident Command System (ICS-100)
 *   **Issued by:** FEMA, National Disaster & Emergency Management University

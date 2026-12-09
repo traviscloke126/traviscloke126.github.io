@@ -54,7 +54,7 @@ Clear signs and gear make the boundaries obvious to everyone, from your crew to 
 <div style="display: flex; flex-wrap: wrap; gap: 20px; justify-content: space-between; margin-top: 20px;">
   <div style="flex: 1; min-width: 250px; border: 1px solid #e1e4e8; padding: 15px; border-radius: 6px; background-color: #f6f8fa;">
     <h4 style="margin-top: 0; color: #24292e;">🚧 Boundary Signs</h4>
-    <img src="/assets/images/Apex_Vector_Landing_Warning.jpg" alt="Apex Vector Field Operations Safety Sign" style="width: 100%; border-radius: 4px; border: 1px solid #ddd; margin-bottom: 10px;">
+    <img src="/assets/images/Apex_Vector_Landing_Warning_v2.jpg" alt="Apex Vector boundary sign: Warning, UAS flight operations in progress, keep back 25 ft, do not distract operator" style="width: 100%; border-radius: 4px; border: 1px solid #ddd; margin-bottom: 10px;">
     <p style="font-size: 0.9em; line-height: 1.4; color: #586069; margin-bottom: 0;">Heavy-duty, high-visibility signs set up along the 25-foot outer boundary so everyone on site knows where the line is.</p>
   </div>
 
@@ -66,7 +66,7 @@ Clear signs and gear make the boundaries obvious to everyone, from your crew to 
 
   <div style="flex: 1; min-width: 250px; border: 1px solid #e1e4e8; padding: 15px; border-radius: 6px; background-color: #f6f8fa;">
     <h4 style="margin-top: 0; color: #24292e;">🛩️ Pilot Station Signs</h4>
-    <img src="/assets/images/Apex_Vector_Vehicle_Warning.jpg" alt="Apex Vector Command Station Safety Sign" style="width: 100%; border-radius: 4px; border: 1px solid #ddd; margin-bottom: 10px;">
+    <img src="/assets/images/Apex_Vector_Vehicle_Warning_v2.jpg" alt="Apex Vector pilot station sign: Warning, UAS flight operations in progress, do not distract operator" style="width: 100%; border-radius: 4px; border: 1px solid #ddd; margin-bottom: 10px;">
     <p style="font-size: 0.9em; line-height: 1.4; color: #586069; margin-bottom: 0;">"Do Not Distract Operator" signs around the pilot's position. A pilot watching the aircraft shouldn't be fielding questions at the same time.</p>
   </div>
 </div>

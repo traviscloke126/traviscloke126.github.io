@@ -766,6 +766,6 @@
 
   
 
-  {% include faq-modal.html %}
+  {% unless page.url == "/faq.html" %}{% include faq-modal.html %}{% endunless %}
 </body>
 </html>

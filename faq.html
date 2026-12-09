@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Common questions about Apex Vector LLC drone services in Reno County, Kansas: service area, crop-health maps, spray-ready zone files, pricing, weather, and safety.">
+  <link rel="icon" type="image/png" href="/traviscloke126/traviscloke126.github.io/preview-header2/assets/images/logo4.png">
+  <title>FAQ | Apex Vector LLC</title>
+  <style>
+    :root {
+      --bg-color: #111416;
+      --card-bg: #182126;
+      --text-primary: #FFFFFF;
+      --text-secondary: #9EB1C2;
+      --accent-amber: #FFB300;
+      --accent-hover: #E5A100;
+      --accent-border: #2C3740;
+      --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+  
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-primary);
+      font-family: var(--font-family);
+      line-height: 1.6;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Flight Navigation Bar - Fully Responsive */
+    .flight-nav {
+      background-color: #161B1F;
+      border-bottom: 1px solid var(--accent-border);
+      padding: 15px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      align-items: center;
+    }
+
+    @media (min-width: 768px) {
+      .flight-nav { padding: 15px 30px; }
+    }
+
+    /* One row (name and badge left, links right) only when the window is wide
+       enough for all of it; narrower windows stack the two neatly instead of wrapping */
+    @media (min-width: 1260px) {
+      .flight-nav {
+        flex-direction: row;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 15px 24px;
+      }
+    }
+    @media (min-width: 1260px) and (max-width: 1399px) {
+      .nav-links { gap: 12px; }
+      .nav-links a { font-size: 0.85rem; }
+    }
+
+    .nav-brand {
+      font-weight: 700;
+      font-size: 1.3rem;
+      letter-spacing: 1.5px;
+      color: var(--text-primary);
+      text-decoration: none;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    /* Left side of the top bar: brand name plus the Drone Brief badge */
+    .nav-left {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: nowrap;
+    }
+
+    /* Drone Brief badge: filled amber pill so it stands out next to the name */
+    .nav-dronebrief {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background-color: var(--accent-amber);
+      color: #111416;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 700;
+      line-height: 1;
+      padding: 5px 10px 5px 5px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 0 0 3px rgba(255, 179, 0, 0.18);
+      transition: background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .nav-dronebrief:hover { background-color: var(--accent-hover); box-shadow: 0 0 0 4px rgba(255, 179, 0, 0.28); }
+    .nav-dronebrief img { width: 22px; height: 22px; border-radius: 6px; display: block; }
+    .nav-dronebrief .nb-tag {
+      background-color: #111416;
+      color: var(--accent-amber);
+      font-size: 0.62rem;
+      letter-spacing: 0.8px;
+      padding: 3px 5px;
+      border-radius: 4px;
+    }
+    /* Very narrow phones: drop the FREE tag so the name and badge stay on one line */
+    @media (max-width: 400px) {
+      .nav-left { gap: 10px; }
+      .nav-brand { font-size: 1.15rem; letter-spacing: 1px; }
+      .nav-dronebrief .nb-tag { display: none; }
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 18px;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover { color: var(--text-primary); }
+
+    /* Client Login: same link style, outlined so customers can spot it */
+    .nav-links a.nav-login {
+      color: var(--accent-amber);
+      border: 1px solid var(--accent-amber);
+      border-radius: 4px;
+      padding: 4px 12px;
+    }
+    .nav-links a.nav-login:hover { color: #111416; background-color: var(--accent-amber); }
+
+    .mission-container {
+      max-width: 960px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+
+    /* Typography Controls */
+    h1, h2, h3 { color: var(--text-primary); font-weight: 600; }
+    h1 { font-size: 2.2rem; line-height: 1.2; margin-bottom: 20px; }
+    h2 { font-size: 1.75rem; border-bottom: 1px solid var(--accent-border); padding-bottom: 8px; margin-top: 40px; }
+    p, li { color: var(--text-secondary); font-size: 1.05rem; }
+    strong { color: var(--text-primary); }
+    .mission-container a:not([class]), .mission-container a:not([class]):visited { color: var(--accent-amber); }
+
+    /* The Hero Framework */
+    .hero-section { text-align: center; padding: 40px 0 20px; }
+    .hero-headline { font-size: 2.5rem; font-weight: 700; line-height: 1.2; margin-bottom: 15px; }
+    .hero-subheadline { font-size: 1.2rem; color: var(--text-secondary); max-width: 800px; margin: 0 auto 30px; }
+
+    .cta-group { display: flex; gap: 15px; justify-content: center; margin-bottom: 40px; }
+    .btn-primary { background-color: var(--accent-amber); color: #111416; padding: 12px 28px; text-decoration: none; font-weight: 700; border-radius: 4px; transition: background 0.2s; }
+    .btn-primary:hover { background-color: var(--accent-hover); }
+    .btn-secondary { border: 1px solid var(--accent-border); color: var(--text-primary); padding: 12px 28px; text-decoration: none; font-weight: 600; border-radius: 4px; transition: background 0.2s; }
+    .btn-secondary:hover { background-color: rgba(255,255,255,0.05); }
+
+    /* Precision Graphic Crop & Optimization */
+    .site-logo { max-width: 260px; height: auto; display: block; margin: 0 auto 30px; background: transparent; }
+
+    /* Three Pillars Visual Cards Grid */
+    .pillar-grid { display: grid; grid-template-columns: 1fr; gap: 20px; margin-top: 30px; }
+    @media (min-width: 768px) { .pillar-grid { grid-template-columns: 1fr 1fr 1fr; } }
+
+    .pillar-card { background-color: var(--card-bg); border: 1px solid var(--accent-border); padding: 25px; border-radius: 6px; }
+    .pillar-card h3 { margin-top: 0; color: var(--accent-amber); font-size: 1.25rem; border-bottom: 1px solid var(--accent-border); padding-bottom: 8px; }
+    .pillar-meta { font-size: 0.85rem; color: #627280; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; display: block; }
+    .pillar-standard { font-size: 0.9rem; border-left: 2px solid var(--accent-amber); padding-left: 10px; margin-top: 15px; font-style: italic; }
+
+    /* Maintenance Checklist Layout */
+    .advantage-box { background-color: #14191D; border: 1px dashed var(--accent-border); padding: 25px; border-radius: 6px; margin-top: 20px; }
+    .advantage-box ol { padding-left: 20px; margin-bottom: 0; }
+    .advantage-box li { margin-bottom: 12px; }
+
+    /* The Founder Handshake Block */
+    .founder-section { display: flex; flex-direction: column; gap: 20px; background-color: var(--card-bg); border: 1px solid var(--accent-border); padding: 30px; border-radius: 6px; margin-top: 40px; }
+    @media (min-width: 768px) { .founder-section { flex-direction: row; align-items: center; } }
+    .founder-photos { display: flex; flex-direction: column; align-items: center; gap: 12px; flex-shrink: 0; }
+    .founder-img { width: 160px; height: 160px; object-fit: cover; border-radius: 50%; border: 2px solid var(--accent-amber); }
+    .founder-then { margin: 0; text-align: center; }
+    .founder-then img { width: 170px; height: auto; border-radius: 4px; border: 1px solid var(--accent-border); display: block; }
+    .founder-then figcaption { font-size: 0.75rem; color: #627280; margin-top: 4px; }
+    .founder-bio h3 { margin-top: 0; margin-bottom: 5px; }
+    .v2d-badge { display: inline-block; margin: 4px 0 12px; }
+    .ao-banner { display: block; width: 100%; max-width: 320px; height: auto; margin: 20px auto 0; }
+    .ao-badge { display: inline-block; margin: 4px 0 12px 12px; vertical-align: top; }
+    .ao-badge img { height: 110px; width: auto; display: block; }
+    .p107-badge { display: inline-block; margin: 4px 0 12px 12px; vertical-align: top; }
+    .p107-badge img { height: 110px; width: auto; display: block; }
+    .v2d-badge img { width: 96px; height: 96px; border-radius: 10px; display: block; }
+    .faq-item { background-color: var(--card-bg); border: 1px solid var(--accent-border); border-radius: 6px; margin: 10px 0; padding: 0 18px; }
+    .faq-item summary { cursor: pointer; font-weight: 600; color: var(--text-primary); padding: 14px 0; font-size: 1.05rem; }
+    .faq-item summary::marker { color: var(--accent-amber); }
+    .faq-item[open] summary { border-bottom: 1px solid var(--accent-border); margin-bottom: 8px; }
+    .founder-title { font-size: 0.9rem; color: var(--accent-amber); display: block; margin-bottom: 10px; font-weight: 600; }
+
+    /* Trust Badges Footer */
+    .trust-badges { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 40px; }
+    .badge { background-color: #161B1F; border: 1px solid var(--accent-border); color: var(--text-primary); padding: 6px 14px; font-size: 0.85rem; font-weight: 600; border-radius: 4px; }
+    .badge.gold { border-color: var(--accent-amber); color: var(--accent-amber); }
+
+    .site-logo.site-logo-wings { width: min(560px, 92%); max-width: none; height: auto; }
+    .hero-eyebrow { text-transform: uppercase; letter-spacing: 0.12em; font-weight: 700; font-size: 0.95rem; color: var(--text-secondary); margin: 0 0 0.5rem; }
+    .hero-motto { font-style: italic; font-weight: 700; letter-spacing: 0.04em; color: var(--accent-amber); font-size: 1.05rem; margin: 0.25rem 0 0.75rem; }
+    .tool-callout { background-color: var(--card-bg); border: 1px solid var(--accent-border); border-left: 4px solid var(--accent-amber); border-radius: 6px; padding: 18px 22px; margin: 24px 0 8px; }
+    .tool-callout p { margin: 0 0 8px; }
+    .tool-callout p:last-child { margin-bottom: 0; }
+    .tool-callout .tool-callout-title { color: var(--accent-amber); font-weight: 700; font-size: 1.1rem; }
+    .footer-motto { margin-top: 18px; color: #9EB1C2; font-size: 0.85rem; }
+    .footer-motto em { color: var(--accent-amber); font-weight: 700; font-style: italic; }
+    footer { text-align: center; padding: 40px 20px 90px; color: #627280; font-size: 0.85rem; border-top: 1px solid var(--accent-border); margin-top: 40px; }
+
+    /* Before/after compare slider */
+    .cmp { margin: 20px 0 8px; }
+    .cmp-frame { position: relative; overflow: hidden; border-radius: 6px; border: 1px solid var(--accent-border); aspect-ratio: 8 / 5; background: #0b0d10; touch-action: pan-y; }
+    .cmp-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cmp-top { clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
+    .cmp-line { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 3px; margin-left: -1.5px; background: #fff; box-shadow: 0 0 6px rgba(0,0,0,0.6); pointer-events: none; }
+    .cmp-knob { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 44px; height: 44px; border-radius: 50%; background: var(--accent-amber); color: #111416; font-size: 0.7rem; letter-spacing: -1px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+    .cmp-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; -webkit-appearance: none; appearance: none; }
+    .cmp-range::-webkit-slider-thumb { -webkit-appearance: none; width: 48px; height: 100vh; }
+    .cmp-range::-moz-range-thumb { width: 48px; height: 100vh; border: 0; }
+    .cmp-tag { position: absolute; top: 10px; padding: 4px 9px; border-radius: 4px; background: rgba(0,0,0,0.65); color: #fff; font-size: 0.8rem; font-weight: 700; pointer-events: none; }
+    .cmp-tag-l { left: 10px; } .cmp-tag-r { right: 10px; }
+    .cmp-frame:focus-within { outline: 2px solid var(--accent-amber); outline-offset: 2px; }
+    .ndvi-legend { display: flex; align-items: center; gap: 10px; font-size: 0.85rem; color: var(--text-secondary); margin: 6px 0 0; }
+    .ndvi-legend .bar { flex: 1; max-width: 260px; height: 10px; border-radius: 5px; background: linear-gradient(90deg, #a50026, #f46d43, #fee08b, #a6d96a, #1a9850); }
+    .sim-note { font-size: 0.8rem; color: #8b98a5; font-style: italic; margin-top: 6px; }
+    /* SYSTEM GLOBAL INTAKE MODAL STYLES */
+    #missionModal {
+      display: none;
+      position: fixed;
+      z-index: 9999;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(5, 6, 8, 0.85);
+      backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+    }
+
+    #modalBox {
+      background: #12141C;
+      border: 1px solid #2d3748;
+      box-sizing: border-box;
+      width: calc(100% - 24px);
+      max-width: 600px;
+      max-height: 85vh;
+      overflow-y: auto;
+      border-radius: 8px;
+      padding: 2rem;
+      position: relative;
+    }
+/* DELIVERABLE CHECKBOX INTERACTIVE MODULE */
+.deliverables-group-wrapper {
+    margin-bottom: 1.5rem;
+}
+
+.deliverables-group-title {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: bold;
+    color: #627280; /* Matches your footer font styling color */
+    letter-spacing: 0.08em;
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+}
+
+.deliverables-container {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    background: #161B1F; /* Matches your .badge background token exactly */
+    padding: 1rem;
+    border-radius: 4px;
+    border: 1px solid #2d3748; /* Matches your #modalBox border frame layout */
+}
+
+.deliverable-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #cbd5e1;
+    font-size: 0.9rem;
+    cursor: pointer;
+    user-select: none;
+    transition: color 0.2s ease;
+}
+
+.deliverable-label:hover {
+    color: #ffffff;
+}
+
+.deliverables-tax-note {
+    margin: 0.5rem 0 0;
+    font-size: 0.78rem;
+    line-height: 1.4;
+    color: #9EB1C2;
+}
+
+.deliverable-checkbox-input {
+    width: 1rem;
+    height: 1rem;
+    accent-color: #2563eb; /* Active accent tracking matrix color */
+    cursor: pointer;
+    border: 1px solid #2d3748;
+    border-radius: 3px;
+}
+
+    #closeModalBtn {
+      position: absolute;
+      top: 15px;
+      right: 20px;
+      background: transparent;
+      border: none;
+      color: #a0aec0;
+      font-size: 1.5rem;
+      cursor: pointer;
+      font-weight: bold;
+      z-index: 10;
+    }
+
+    .form-group { margin-bottom: 1.25rem; }
+    .form-group label { display: block; font-size: 0.8rem; text-transform: uppercase; color: #a0aec0; margin-bottom: 0.5rem; font-weight: bold; }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; background: #1a1d29; border: 1px solid #4a5568; border-radius: 4px; padding: 10px; color: #fff; box-sizing: border-box; font-family: inherit; }
+    .form-row { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .form-row .form-group { flex: 1; min-width: 200px; }
+
+    #submitIntakeForm { width: 100%; background: #2563eb; color: #fff; border: none; border-radius: 4px; padding: 14px; font-weight: bold; text-transform: uppercase; cursor: pointer; transition: background 0.2s; }
+    #submitIntakeForm:disabled { background: #4b5563; cursor: not-allowed; }
+
+    #thankYouBlock { display: none; text-align: center; padding: 2rem 1rem; }
+.success-icon-wrap { background: rgba(37, 99, 235, 0.1); width: 68px; height: 68px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; border: 2px solid #2563eb; }
+
+/* APEX VECTOR MOBILE RESPONSIVE OPTIMIZATION */
+@media screen and (max-width: 768px) {
+    #modalBox { padding: 1.25rem; }
+    
+    /* 1. Global Viewport Safety Rails */
+    html, body, main, section, .container, #roi-container {
+        width: 100% !important;
+        max-width: 100% !important;
+        overflow-x: hidden !important;
+        box-sizing: border-box !important;
+    }
+
+    /* 2. TELEMETRY CONTAINER HUD CLEANUP */
+    div[style*="font-family: monospace"], 
+    div[style*="font-family:monospace"],
+    .telemetry-header, 
+    #simulation-telemetry,
+    #hud-overlay {
+        display: flex !important;
+        flex-direction: column !important;
+        height: auto !important;
+        min-height: unset !important;
+        max-height: unset !important;
+        gap: 12px !important;
+        padding: 14px !important;
+        position: relative !important;
+    }
+
+    /* 3. PROPOSAL SHEET TABLE (ROI page) — stack rows into cards on phones */
+    #proposal-print-area table { display: block !important; width: 100% !important; }
+    #proposal-print-area thead { display: none !important; }
+    #proposal-print-area tr {
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100% !important;
+        padding: 10px 0 !important;
+        border-bottom: 1px solid #e2e8f0 !important;
+    }
+    #proposal-print-area td {
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        width: 100% !important;
+        padding: 4px 0 !important;
+        font-size: 13px !important;
+        color: #1a202c !important;
+        text-align: right !important;
+        white-space: normal !important;
+    }
+    #proposal-print-area td:nth-child(1)::before { content: "Item: "; font-weight: bold; color: #718096; }
+    #proposal-print-area td:nth-child(2)::before { content: "Rate: "; font-weight: bold; color: #718096; }
+    #proposal-print-area td:nth-child(3)::before { content: "Total: "; font-weight: bold; color: #718096; }
+    #proposal-print-area td[colspan]::before { content: none; }
+    #proposal-final-gross { font-size: 20px !important; font-weight: bold !important; white-space: nowrap !important; }
+
+    /* Rates page milestone table: keep it a readable table, just tighten it */
+    .mission-container > table { font-size: 0.85rem; }
+    .mission-container > table td, .mission-container > table th { padding: 8px !important; }
+
+    /* 4. VALUE DISPLAY SCALING */
+    h1, h2, [style*="font-size: 40px"], [style*="font-size:40px"], [style*="font-size: 3rem"] {
+        font-size: 24px !important;
+        line-height: 1.2 !important;
+    }
+
+    /* 5. MILESTONE STACKING FLOW */
+    div[style*="display: flex"], 
+    div[style*="display:flex"],
+    .flex-row-wrapper {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        width: 100% !important;
+        gap: 12px !important;
+    }
+
+    div[style*="width: 30%"], div[style*="width:30%"],
+    div[style*="width: 32%"], div[style*="width:32%"],
+    div[style*="width: 33%"], div[style*="width:33%"],
+    .phase-card {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 0 12px 0 !important;
+        box-sizing: border-box !important;
+        display: block !important;
+    }
+}
+
+
+</style>
+</head>
+
+<body>
+
+  <nav class="flight-nav">
+    <div class="nav-left">
+      <a href="/traviscloke126/traviscloke126.github.io/preview-header2/" class="nav-brand">APEX VECTOR</a>
+      <a href="https://getdronebrief.com/" class="nav-dronebrief" target="_blank" rel="noopener" title="Drone Brief: a free preflight planner for drone pilots"><img src="/traviscloke126/traviscloke126.github.io/preview-header2/assets/images/drone-brief-icon-64.png" alt="" width="22" height="22">Drone Brief<span class="nb-tag">FREE</span></a>
+    </div>
+    <div class="nav-links">
+      <a href="/traviscloke126/traviscloke126.github.io/preview-header2/">Mission Brief</a>
+      <a href="/traviscloke126/traviscloke126.github.io/preview-header2/operations.html">Flight Operations</a>
+      <a href="/traviscloke126/traviscloke126.github.io/preview-header2/safety.html">Airworthiness & Safety</a>
+      <a href="/traviscloke126/traviscloke126.github.io/preview-header2/pricing.html">Rates & Options</a>
+      <a href="/traviscloke126/traviscloke126.github.io/preview-header2/roi.html">ROI Calculator</a>
+      <a href="/traviscloke126/traviscloke126.github.io/preview-header2/faq.html">FAQ</a>
+      <a href="#" class="trigger-quote-modal">Get a Quote</a>
+      <a href="https://portal.apexvectoruas.com/login" class="nav-login">Client Login</a>
+    </div>
+  </nav>
+
+  <main class="mission-container">
+    <h1 id="frequently-asked-questions">Frequently Asked Questions</h1>
+
+<p>Straight answers to the questions farmers, landowners, and businesses ask most. Don’t see yours? <a href="#" class="trigger-quote-modal">Send a question</a> and you’ll get an answer directly.</p>
+
+<h2>Quick Terms</h2>
+
+<details class="faq-item">
+<summary>What is multispectral imagery?</summary>
+<p>A multispectral camera records specific bands of light, including some you can't see, like red-edge and near-infrared. Healthy plants reflect a lot of near-infrared light; stressed plants reflect less. That difference shows up on the map before the problem is easy to spot from the ground. The DJI Mavic 3 Multispectral captures green, red, red-edge and near-infrared bands, plus a regular color camera.</p>
+</details>
+
+<details class="faq-item">
+<summary>What is NDVI?</summary>
+<p>NDVI (Normalized Difference Vegetation Index) compares near-infrared and red light to score how green and vigorous the plants are across the field. It's a good overall health and stand check, especially earlier in the season.</p>
+</details>
+
+<details class="faq-item">
+<summary>What is NDRE?</summary>
+<p>NDRE (Normalized Difference Red Edge) uses red-edge light instead of red. It sees deeper into thick canopy than NDVI, so it's more useful mid to late season and for spotting nitrogen-related stress.</p>
+</details>
+
+<details class="faq-item">
+<summary>What is an orthomosaic?</summary>
+<p>Hundreds of overlapping drone photos stitched and corrected into one accurate, to-scale map of the whole field or site. You can measure distances and areas right on it.</p>
+</details>
+
+<details class="faq-item">
+<summary>What is a zone map?</summary>
+<p>A field split into areas with similar crop health. Zones tell you where to scout, where to pull soil samples, and where a variable-rate or spot application could pay off. You and your agronomist decide what each zone gets.</p>
+</details>
+
+<details class="faq-item">
+<summary>What does "spray-ready" mean?</summary>
+<p>The zone map is exported in the file format your agronomist's software or your spray operator's system already reads, so it loads without retyping or redrawing anything. Rates are still set by you and your agronomist.</p>
+</details>
+
+<details class="faq-item">
+<summary>What is RTK?</summary>
+<p>RTK (Real-Time Kinematic) is a GPS correction that pins each photo down to within a few centimeters. Maps line up with your equipment and with flights from earlier in the season, so you can compare the same spot over time.</p>
+</details>
+
+<details class="faq-item">
+<summary>What is ground-truthing?</summary>
+<p>Walking out to the spots the map flags to see what's actually causing the problem: weeds, insects, disease, drainage, or a planter skip. The map shows you where to look; ground-truthing tells you why.</p>
+</details>
+
+<details class="faq-item">
+<summary>How is this different from satellite images?</summary>
+<p>Drone maps are far sharper, down to a few centimeters per pixel instead of several meters, so you can see individual rows and small problem spots. A drone also flies under the clouds, on your schedule, instead of waiting for a clear satellite pass.</p>
+</details>
+
+<details class="faq-item">
+<summary>What is FAA Part 107?</summary>
+<p>The FAA rule for commercial drone flights. It requires an FAA-certified remote pilot and sets limits on altitude, airspace, and flying over people. Any paid drone work has to be flown under Part 107.</p>
+</details>
+
+<details class="faq-item">
+<summary>What is LAANC?</summary>
+<p>LAANC (Low Altitude Authorization and Notification Capability) is how drone pilots get FAA permission to fly in controlled airspace near airports, like the area around Hutchinson Regional Airport.</p>
+</details>
+
+<h2>Service &amp; Area</h2>
+
+<details class="faq-item">
+<summary>Where do you fly?</summary>
+<p>Apex Vector is based in Hutchinson and serves Reno County and the surrounding counties of central Kansas. Travel within Reno County is included in every quote; jobs outside the county include a travel charge, quoted up front.</p>
+</details>
+
+<details class="faq-item">
+<summary>What services do you offer?</summary>
+<p>Multispectral crop-health mapping and field mapping, structure and roof inspections, construction and site mapping, and aerial photos and 4K video. Ag mapping is the specialty. See <a href="/operations.html">Flight Operations</a> for how each job is run.</p>
+</details>
+
+<details class="faq-item">
+<summary>Are you licensed and insured?</summary>
+<p>Every commercial flight is flown under FAA Part 107 rules by the Remote Pilot in Command, with drone liability insurance in place for the job. Proof of insurance is available on request before your flight.</p>
+</details>
+
+<h2>Crop-Health Mapping</h2>
+
+<details class="faq-item">
+<summary>What does a crop-health map look like?</summary>
+<p>See the <a href="/faq.html#crop-example">side-by-side example on the FAQ page</a>. Drag the slider to compare a normal photo of a field with the same field as an NDVI crop-health map, with problem spots circled.</p>
+</details>
+
+<details class="faq-item">
+<summary>What do I get from a crop-health flight?</summary>
+<p>A high-resolution map of the whole field plus NDVI and NDRE crop-health maps from the multispectral camera. These show stress, stand gaps, and drainage problems before they're easy to see from the ground. Zone maps are delivered spray-ready, in the file format your agronomist or spray operator already uses.</p>
+</details>
+
+<details class="faq-item">
+<summary>Do you spray, or set my application rates?</summary>
+<p>No. Apex Vector supplies the data: maps, zones, and suggested spots to ground-truth or soil sample. You and your agronomist decide what to do and set the rates. If you use a spray drone operator, the zone files are built to hand straight to them.</p>
+</details>
+
+<details class="faq-item">
+<summary>How do I receive my maps?</summary>
+<p>As a download, or on a USB drive ready for your cab. Sales tax may apply to physical copies such as USB drives or prints.</p>
+</details>
+
+<div id="crop-example" style="margin-top: 24px; scroll-margin-top: 80px;">
+<h3>Example: See What the Camera Sees</h3>
+<p>Drag the slider across the field. On the left is what your eye sees from above. On the right is the same flight as an NDVI crop-health map. A wet low spot, a weedy patch, a planter skip, and a compacted entrance that are hard to spot from the road stand out in red and yellow. In a real field, stress often shows up on the map days or even weeks before the plants look any different from the road. That's your window to find it before it costs you yield. The map shows you <em>where</em> to look; a quick walk to the spot tells you <em>why</em>.</p>
+
+<figure class="cmp">
+  <div class="cmp-frame" style="--pos: 50%;">
+    <img class="cmp-img" src="/traviscloke126/traviscloke126.github.io/preview-header2/assets/images/field-ndvi-sim.jpg" alt="Example field shown as a normal photo and as an NDVI crop-health map (NDVI crop health)" loading="lazy" />
+    <img class="cmp-img" src="/traviscloke126/traviscloke126.github.io/preview-header2/assets/images/field-ndvi-callouts.svg" alt="" aria-hidden="true" loading="lazy" />
+    <img class="cmp-img cmp-top" src="/traviscloke126/traviscloke126.github.io/preview-header2/assets/images/field-color-sim.jpg" alt="Example field shown as a normal photo and as an NDVI crop-health map (Normal photo)" loading="lazy" />
+    <span class="cmp-tag cmp-tag-l">Normal photo</span>
+    <span class="cmp-tag cmp-tag-r">NDVI crop health</span>
+    <div class="cmp-line" aria-hidden="true"><span class="cmp-knob">&#9664;&#9654;</span></div>
+    <input class="cmp-range" type="range" min="0" max="100" value="50" aria-label="Slide to compare Normal photo and NDVI crop health" />
+  </div>
+</figure>
+<script>
+(function () {
+  var figs = document.querySelectorAll('.cmp');
+  var f = figs[figs.length - 1];
+  var frame = f.querySelector('.cmp-frame');
+  var range = f.querySelector('.cmp-range');
+  range.addEventListener('input', function () { frame.style.setProperty('--pos', range.value + '%'); });
+})();
+</script>
+
+<div class="ndvi-legend"><span>Stressed</span><span class="bar"></span><span>Healthy</span></div>
+<p class="sim-note">Simulated example for illustration. Real Reno County fields will replace it after the first season.</p>
+</div>
+
+<h2>Pricing &amp; Payment</h2>
+
+<details class="faq-item">
+<summary>How much does it cost?</summary>
+<p>Ag mapping is priced per acre, inspections per structure, and media by the hour, with a minimum charge for small jobs. Use the estimator on <a href="/pricing.html">Rates &amp; Options</a> for a ballpark. Your final quote is confirmed after an airspace review and site survey.</p>
+</details>
+
+<details class="faq-item">
+<summary>How does payment work?</summary>
+<p>Jobs are billed in three steps: 30% when you sign the agreement, 40% when the flying is done, and 30% when your files are ready. Your files are released once the final payment clears.</p>
+</details>
+
+<h2>Scheduling &amp; Weather</h2>
+
+<details class="faq-item">
+<summary>What happens if it's too windy?</summary>
+<p>This is Kansas, so wind decides a lot. The pilot has final say on whether it's safe to fly. If wind, weather, or visibility rules out your date, the flight is moved to the next good window. Flight dates are confirmed 24 to 48 hours ahead, worked around your schedule.</p>
+</details>
+
+<details class="faq-item">
+<summary>Do I need to be there on flight day?</summary>
+<p>Not necessarily. Before the first flight we walk the site together to note the launch spot, power lines, livestock, and other hazards. On flight day you're welcome to watch from outside the 25-foot safety boundary.</p>
+</details>
+
+<details class="faq-item">
+<summary>Can you fly near the Hutchinson airport?</summary>
+<p>Often, yes. Flights in controlled airspace near Hutchinson Regional Airport (KHUT) require FAA authorization, which is requested and confirmed before your flight is scheduled.</p>
+</details>
+
+<details class="faq-item">
+<summary>How do you check a site before flying?</summary>
+<p>Every job gets the same standardized preflight check: airspace and flight restrictions, nearby airports, charted towers and power lines, and the weather, written up in a site survey and risk assessment before anything flies. I built a free version of that preflight tool for other Part 107 pilots, called <a href="https://getdronebrief.com/" target="_blank" rel="noopener">Drone Brief</a>, so you can see the kind of check your property gets.</p>
+</details>
+
+<h2>Data &amp; Privacy</h2>
+
+<details class="faq-item">
+<summary>Who can see my field data?</summary>
+<p>You. Your data is never sold or shared with marketers. It is kept in encrypted storage and shared only with your consent. Your images are used publicly, for example on this website, only if you give permission. Full details are in the <a href="/privacy.html">Privacy Policy</a>.</p>
+</details>
+
+<details class="faq-item">
+<summary>Will the drone bother my neighbors or livestock?</summary>
+<p>Flight plans stay on the authorized property and respect property lines, neighbors' privacy, and livestock. Cameras are not aimed at neighboring homes or people. If a flight catches the edge of a neighbor's field, home, vehicles, or people by accident, that area is cropped out or blurred in your finished files, and it is never shared, sold, or used for anything else.</p>
+</details>
+
+<h2>About Apex Vector</h2>
+
+<details class="faq-item">
+<summary>Who runs Apex Vector?</summary>
+<p>Travis Cloke, a 10-year U.S. Army aviation veteran who worked on CH-47 Chinook helicopters, and a member of Vets to Drones. The same checklists and maintenance discipline from Army aviation go into every job.</p>
+</details>
+
+<div style="text-align: center; margin-top: 40px;">
+<a href="#" class="btn-primary trigger-quote-modal">Get a Quote</a>
+</div>
+
+  </main>
+
+  <!-- Centralized Persistent Flight Action Controls -->
+  
+  <div style="max-width: 900px; margin: 50px auto 20px auto; border-top: 1px dashed #2C3740; padding-top: 40px; padding-left: 20px; padding-right: 20px;">
+    <div style="display: flex; flex-direction: row; flex-wrap: wrap; gap: 20px; justify-content: center; align-items: center;">
+      <!-- Control A: Flight Operations Redirect -->
+      <a href="/traviscloke126/traviscloke126.github.io/preview-header2/operations.html" style="background-color: transparent; border: 2px solid #FFB300; color: #FFB300; padding: 14px 28px; text-decoration: none; font-weight: bold; border-radius: 4px; font-size: 0.9rem;">See Flight Operations</a>
+      <!-- Control B: Request Quote Intake Profile -->
+      <a href="#" class="trigger-quote-modal" onclick="event.preventDefault(); if (window.handleIntakeRouting) window.handleIntakeRouting();" style="background-color: #FFB300; color: #111416; padding: 14px 28px; text-decoration: none; font-weight: bold; border-radius: 4px; font-size: 0.9rem; display: inline-block;">Get a Quote</a>
+    </div>
+  </div>
+  
+
+  <footer>
+    <div class="trust-badges">
+      <div class="badge gold">U.S. Veteran-Owned Small Business</div>
+      <div class="badge gold">FAA Part 107 Certified Remote Pilot</div>
+      <div class="badge">CH-47 Aviation Background</div>
+      <div class="badge">Local to Reno County</div>
+    </div>
+    <img src="/traviscloke126/traviscloke126.github.io/preview-header2/assets/images/american-operator-banner.png" alt="Locally Owned and Operated, certified by American Operator" class="ao-banner" width="320" height="54">
+    <div class="footer-motto"><em>Ad Astra, Ad Agros</em> &mdash; to the stars, to the fields. A nod to the Kansas state motto, <em>Ad Astra per Aspera</em>.</div>
+    <br>
+    &copy; 2026 Apex Vector LLC. All Rights Reserved. <span class="built-with">&bull; Site built with help from <a href="https://claude.ai" target="_blank" rel="noopener" style="color: #9EB1C2;">Claude</a></span><br>
+    Reno County, Kansas &bull; <a href="tel:6205136257" style="color: #9EB1C2;">(620) 513-6257</a> &bull; <a href="/traviscloke126/traviscloke126.github.io/preview-header2/privacy.html" style="color: #9EB1C2;">Privacy Policy</a><br>
+    Tools: <a href="https://getdronebrief.com/" target="_blank" rel="noopener" style="color: #9EB1C2;">Drone Brief</a>, a free preflight planner for drone pilots
+  </footer>
+  <!-- GLOBAL INTAKE INPUT MODAL -->
+  <div id="missionModal">
+    <div id="modalBox">
+      <button id="closeModalBtn">&times;</button>
+      
+      <!-- THE INTERACTIVE INPUT FIELDS CONTAINER -->
+      <div id="formContentBlock">
+        <h2 style="color: #ffffff; margin-top: 0; margin-bottom: 0.25rem; font-size: 1.5rem;">Request a Mission Brief</h2>
+        <h4 style="color: #FFB300; margin-top: 0; margin-bottom: 1.5rem; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.05em;">Quote Request</h4>
+       <p style="font-size: 0.85rem; color: #E0E4E6; margin-bottom: 1.5rem; line-height: 1.4;">
+  Tell me about your job. I'll check the airspace for your location and get back to you within one business day. If you'd rather talk now, call (620) 513-6257.
+</p>
+
+        <form id="intakeFormInstance">
+          <div class="form-group">
+            <label for="intake-name">Name / Business *</label>
+            <input type="text" id="intake-name" required>
+          </div>
+
+          <div class="form-group">
+            <label for="intake-email">Email *</label>
+            <input type="email" id="intake-email" required>
+          </div>
+
+          <div class="form-group">
+            <label for="intake-phone">Phone</label>
+            <input type="tel" id="intake-phone" placeholder="Best number to reach you">
+          </div>
+
+          <div class="form-group">
+            <label for="intake-location">Location *</label>
+            <input type="text" id="intake-location" data-address-suggest maxlength="500" placeholder="Start typing an address or town" required>
+            <p style="font-size:0.75rem; color:#8b98a5; margin:4px 0 0;">Pick a match to pin it, or just type the nearest road, section/township, or GPS.</p>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="intake-scale">Size (Acres / Height)</label>
+              <input type="text" id="intake-scale" placeholder="e.g., 160 acres, or a 120-ft elevator">
+            </div>
+
+            <div class="form-group">
+              <label for="intake-data">What do you need? *</label>
+              <select id="intake-data" required style="width: 100%; background: #1a1d29; border: 1px solid #4a5568; border-radius: 4px; padding: 10px; color: #fff;">
+  <option value="2D High-Res Orthomosaic Map">Field map / crop health</option>
+  <option value="3D Photogrammetry / Volumetric">3D model or stockpile measurement</option>
+  <option value="Roof / Structure / Tower Inspection">Roof or structure inspection</option>
+  <option value="Cinematic 4K Marketing Media">Aerial photos / 4K video</option>
+</select>
+            </div>
+          </div>
+<!-- Insert directly above Step 05 inside your HTML file -->
+<div class="deliverables-group-wrapper">
+    <label class="deliverables-group-title">How do you want your files?</label>
+    <div class="deliverables-container">
+        <label class="deliverable-label" style="cursor: default;">
+            <input type="checkbox" class="deliverable-checkbox-input" checked disabled>
+            Digital download (included)
+        </label>
+        <label class="deliverable-label">
+            <input type="checkbox" id="req-usb-drive" class="deliverable-checkbox-input">
+            Optional: USB drive for the cab*
+        </label>
+        <label class="deliverable-label">
+            <input type="checkbox" id="req-paper-log" class="deliverable-checkbox-input">
+            Optional: Printed flight log*
+        </label>
+    </div>
+    <p class="deliverables-tax-note">* Every job includes a digital download. Choosing a USB drive or printed copy may make the job subject to Kansas sales tax. Any tax will be shown on your quote before you agree to anything.</p>
+</div>
+
+          <div class="form-group">
+            <label for="intake-notes">Timeline & notes</label>
+            <textarea id="intake-notes" rows="3" maxlength="1500" placeholder="Preferred dates, deadlines, gates, livestock, power lines..."></textarea>
+          </div>
+
+          <!-- spam trap: hidden from people, bots fill it in -->
+          <div aria-hidden="true" style="position:absolute; left:-10000px; width:1px; height:1px; overflow:hidden;">
+            <label for="intake-website">Website</label>
+            <input type="text" id="intake-website" name="website" tabindex="-1" autocomplete="off">
+          </div>
+          <p id="intake-error" role="alert" style="display:none; color:#ff8a80; font-size:0.9rem; margin:0 0 1rem;"></p>
+          <button type="submit" id="submitIntakeForm">Send Request</button>
+          <p style="font-size: 0.75rem; color: #8b98a5; margin: 0.75rem 0 0; text-align: center;">
+            We use your information only to respond to this request. See our <a href="/traviscloke126/traviscloke126.github.io/preview-header2/privacy.html" style="color: #FFB300;">Privacy Policy</a>.
+          </p>
+        </form>
+      </div>
+
+      <!-- NEW INLINE THANK YOU LOG SCREEN -->
+      <div id="thankYouBlock">
+        <div class="success-icon-wrap">
+          <span style="color: #2563eb; font-size: 1.75rem; font-weight: bold;">&check;</span>
+        </div>
+        <h2 style="color: #ffffff; margin-top: 0; margin-bottom: 0.25rem; font-size: 1.75rem;">Request Received</h2>
+        <h4 style="color: #FFB300; margin-top: 0; margin-bottom: 1.5rem; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.05em;">Mission Brief Logged</h4>
+        <p style="color: #E0E4E6; font-size: 0.95rem; line-height: 1.5; max-width: 440px; margin: 0 auto 2rem;">
+  I'll review the airspace for your location and reach out within one business day to set up a quick call.
+</p>
+        <button id="closeSuccessBtn" style="background: #1a1d29; border: 1px solid #4a5568; color: #ffffff; padding: 10px 24px; border-radius: 4px; font-weight: bold; text-transform: uppercase; cursor: pointer;">Close</button>
+      </div>
+
+    </div>
+  </div>
+  <script src="/traviscloke126/traviscloke126.github.io/preview-header2/assets/address-suggest.js?v=1796795317"></script>
+  <!-- DYNAMIC WINDOW OPERATIONS & TRANSMISSION SCRIPT -->
+  <script>
+    const globalModal = document.getElementById('missionModal');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const closeSuccessBtn = document.getElementById('closeSuccessBtn');
+    const formContentBlock = document.getElementById('formContentBlock');
+    const thankYouBlock = document.getElementById('thankYouBlock');
+    const intakeFormInstance = document.getElementById('intakeFormInstance');
+    const submitBtn = document.getElementById('submitIntakeForm');
+
+    // Open Modal Event Listener across all targeting selectors
+    document.addEventListener('click', function(event) {
+      if (event.target && event.target.closest('.trigger-quote-modal')) {
+        event.preventDefault();
+        formContentBlock.style.display = 'block';
+        thankYouBlock.style.display = 'none';
+        globalModal.style.display = 'flex';
+      }
+    });
+    function hideModalWindow() {
+      globalModal.style.display = 'none';
+    }
+
+    closeModalBtn.addEventListener('click', hideModalWindow);
+    closeSuccessBtn.addEventListener('click', hideModalWindow);
+
+    window.addEventListener('click', function(e) {
+      if (e.target === globalModal) {
+        hideModalWindow();
+      }
+    });
+
+    // ========================================================
+    // DOCUSIGN POWERFORM — paste the live PowerForm URL here once it exists.
+    // While this is empty, the form still emails your intake, it just skips
+    // opening the contract tab.
+    //
+    // NOTE (Rev. 2.0 contracts): the workflow is now quote first, then the
+    // Master Services Agreement. Leaving this EMPTY is recommended, so a client
+    // never signs a contract priced from the website estimate before you have
+    // reviewed the site. The DataTransitLog / ProjectValuation parameters below
+    // match the OLD contract pack; update the field names if you ever enable this.
+    // ========================================================
+    const POWERFORM_URL = "";
+
+    // QUOTE REQUESTS GO STRAIGHT TO THE CUSTOMER PORTAL
+    // The portal creates (or adds to) the Prospect client file, adds the request to
+    // its Requests page, emails Travis, and emails the customer a confirmation.
+    const QUOTE_ENDPOINT = "https://portal.apexvectoruas.com/_api/public/quote_request";
+    const intakeStartedAt = Date.now();
+    const intakeError = document.getElementById('intake-error');
+    // Popup choices -> the portal's service keys
+    const INTAKE_SERVICES = {
+      "2D High-Res Orthomosaic Map": ["field_map", "crop_health"],
+      "3D Photogrammetry / Volumetric": ["model_stockpile"],
+      "Roof / Structure / Tower Inspection": ["inspection"],
+      "Cinematic 4K Marketing Media": ["media"]
+    };
+
+    // The server's message goes in as plain text; only the email link is built here.
+    function showIntakeError(message, mailtoHref) {
+      intakeError.textContent = message + " ";
+      if (mailtoHref) {
+        intakeError.appendChild(document.createTextNode("You can "));
+        const a = document.createElement('a');
+        a.href = mailtoHref;
+        a.style.color = "#FFB300";
+        a.textContent = "send it by email instead";
+        intakeError.appendChild(a);
+        intakeError.appendChild(document.createTextNode("."));
+      }
+      intakeError.style.display = 'block';
+    }
+
+    document.addEventListener('click', function(event) {
+      if (event.target && event.target.closest('.trigger-quote-modal')) intakeError.style.display = 'none';
+    });
+
+    intakeFormInstance.addEventListener('submit', function(e) {
+      e.preventDefault();
+      intakeError.style.display = 'none';
+
+      // Read EVERYTHING before the form is reset
+      const clientName = document.getElementById('intake-name').value.trim();
+      const clientEmail = document.getElementById('intake-email').value.trim();
+      const clientPhone = document.getElementById('intake-phone').value.trim();
+      const targetLoc = document.getElementById('intake-location').value.trim();
+      const assetScale = document.getElementById('intake-scale').value.trim();
+      const dataType = document.getElementById('intake-data').value;
+      const dataLabel = document.getElementById('intake-data').selectedOptions[0].textContent.trim();
+      const rawNotes = document.getElementById('intake-notes').value.trim();
+      const usbActive = document.getElementById('req-usb-drive').checked;
+      const paperActive = document.getElementById('req-paper-log').checked;
+      const honeypot = document.getElementById('intake-website').value;
+
+      const extras = [];
+      if (usbActive) extras.push("USB drive for the cab");
+      if (paperActive) extras.push("Printed flight log");
+
+      // Estimate the visitor built on the ROI calculator (saved for this browser tab,
+      // only after they entered their own numbers).
+      let estimatedValue = "";
+      try {
+        const est = JSON.parse(sessionStorage.getItem('apexEstimate') || "null");
+        if (est && est.total) estimatedValue = est.total + " (ROI calculator: " + est.service + ", " + est.scale + ")";
+      } catch (err) { /* storage blocked */ }
+
+      const noteParts = [];
+      if (rawNotes) noteParts.push(rawNotes);
+      if (extras.length) noteParts.push("Also wants: " + extras.join(", ") + " (physical item requested: check sales tax)");
+      if (estimatedValue) noteParts.push("Website estimate: " + estimatedValue);
+      const siteNotes = noteParts.join("\n").slice(0, 2000);
+
+      const payload = {
+        name: clientName, business: "", email: clientEmail, phone: clientPhone,
+        location: targetLoc, size: assetScale,
+        services: INTAKE_SERVICES[dataType] || [],
+        timing: "", siteNotes: siteNotes, website: honeypot, startedAt: intakeStartedAt
+      };
+      if (window.ApexAddress) window.ApexAddress.addTo(payload, document.getElementById('intake-location'));
+
+      const mailtoHref = "mailto:travis@apexvectoruas.com?subject=" + encodeURIComponent("Quote Request - Apex Vector LLC") +
+        "&body=" + encodeURIComponent(
+          "Name / Business: " + clientName + "\nEmail: " + clientEmail + "\nPhone: " + clientPhone +
+          "\nLocation: " + targetLoc + "\nSize: " + assetScale + "\nWhat I need: " + dataLabel +
+          "\nNotes: " + siteNotes);
+
+      submitBtn.innerText = "SENDING...";
+      submitBtn.disabled = true;
+
+      function resetButton() {
+        submitBtn.innerText = "Send Request";
+        submitBtn.disabled = false;
+      }
+
+      // Open the contract tab NOW (inside the click) so pop-up blockers allow it,
+      // then point it at the PowerForm once the intake is delivered.
+      const contractTab = POWERFORM_URL ? window.open('', '_blank') : null;
+
+      fetch(QUOTE_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      })
+      .then(function (r) {
+        return r.json().catch(function () { return null; }).then(function (j) { return { ok: r.ok, j: j }; });
+      })
+      .then(function (res) {
+        if (!res.ok || !res.j || !res.j.ok) {
+          throw { userMessage: res.j && typeof res.j.error === "string" ? res.j.error : "Something went wrong sending your request." };
+        }
+        intakeFormInstance.reset();
+        resetButton();
+        formContentBlock.style.display = 'none';
+        thankYouBlock.style.display = 'block';
+
+        if (contractTab) {
+          const params = [
+            'ClientName=' + encodeURIComponent(clientName),
+            'ClientEmail=' + encodeURIComponent(clientEmail)
+          ];
+          const joiner = POWERFORM_URL.indexOf('?') === -1 ? '?' : '&';
+          contractTab.location.href = POWERFORM_URL + joiner + params.join('&');
+        }
+      })
+      .catch(function (ex) {
+        if (contractTab) contractTab.close();
+        resetButton();
+        showIntakeError(ex && ex.userMessage ? ex.userMessage : "Couldn't reach the server.", mailtoHref);
+      });
+    });
+ </script>
+
+  
+
+  <!-- FLOATING FAQ BUTTON + POP-UP
+     Content comes from _data/faq.yml (same file as the FAQ page).
+     Any link with class="open-faq" opens the pop-up; add data-faq="word"
+     to open it already searched for that word, e.g.
+     <a href="#" class="open-faq" data-faq="NDVI">NDVI</a> -->
+<style>
+  #faqFab {
+    position: fixed; right: 18px; bottom: 18px; z-index: 9000;
+    display: flex; align-items: center; gap: 8px;
+    background: var(--accent-amber, #FFB300); color: #111416;
+    border: none; border-radius: 999px; padding: 12px 18px;
+    font-weight: 800; font-size: 0.95rem; letter-spacing: 0.03em;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.45); cursor: pointer;
+  }
+  #faqFab:hover { filter: brightness(1.08); }
+  #faqFab:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  #faqFab .faq-fab-icon {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: #111416; color: var(--accent-amber, #FFB300); font-size: 0.85rem;
+  }
+  body.faq-open #faqFab { display: none; }
+
+  #faqOverlay {
+    display: none; position: fixed; inset: 0; z-index: 9500;
+    background: rgba(5,6,8,0.6); backdrop-filter: blur(2px);
+  }
+  body.faq-open #faqOverlay { display: block; }
+
+  #faqPanel {
+    position: fixed; z-index: 9600; right: 18px; bottom: 18px;
+    width: min(420px, calc(100vw - 36px)); max-height: min(640px, calc(100vh - 36px));
+    display: none; flex-direction: column;
+    background: #12141C; border: 1px solid #2d3748; border-radius: 10px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.6); overflow: hidden;
+  }
+  body.faq-open #faqPanel { display: flex; }
+  @media (max-width: 600px) {
+    #faqPanel { right: 0; left: 0; bottom: 0; width: 100%; max-height: 85vh; border-radius: 14px 14px 0 0; }
+  }
+  .faq-panel-head { padding: 16px 18px 12px; border-bottom: 1px solid #2d3748; }
+  .faq-panel-title { display: flex; justify-content: space-between; align-items: center; }
+  .faq-panel-title h2 { margin: 0; padding: 0; border: none; font-size: 1.15rem; color: #fff; }
+  #faqClose { background: none; border: none; color: #9EB1C2; font-size: 1.8rem; line-height: 1; cursor: pointer; padding: 0 4px; }
+  #faqClose:hover { color: #fff; }
+  .faq-panel-sub { margin: 4px 0 10px; font-size: 0.85rem; color: #9EB1C2; }
+  #faqSearch {
+    width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 6px;
+    background: #1a1d29; border: 1px solid #4a5568; color: #fff; font-size: 1rem;
+  }
+  #faqSearch:focus { outline: none; border-color: var(--accent-amber, #FFB300); }
+  .faq-panel-body { overflow-y: auto; overscroll-behavior: contain; padding: 6px 18px 12px; -webkit-overflow-scrolling: touch; }
+  .faq-pop-section { margin: 14px 0 4px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent-amber, #FFB300); }
+  .faq-pop-item { border-bottom: 1px solid #222a35; }
+  .faq-pop-item summary { cursor: pointer; padding: 11px 0; color: #E0E4E6; font-weight: 600; font-size: 0.95rem; list-style: none; display: flex; justify-content: space-between; gap: 10px; }
+  .faq-pop-item summary::-webkit-details-marker { display: none; }
+  .faq-pop-item summary::after { content: "+"; color: var(--accent-amber, #FFB300); font-weight: 800; }
+  .faq-pop-item[open] summary::after { content: "\2212"; }
+  .faq-pop-item p { margin: 0 0 12px; font-size: 0.9rem; line-height: 1.5; color: #B8C4CF; }
+  .faq-pop-item a, .faq-panel-foot a.faq-link { color: var(--accent-amber, #FFB300); }
+  #faqNoMatch { display: none; padding: 16px 0; font-size: 0.9rem; color: #9EB1C2; }
+  .faq-panel-foot { padding: 12px 18px; border-top: 1px solid #2d3748; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 0.85rem; color: #9EB1C2; }
+  .faq-panel-foot .faq-ask { background: var(--accent-amber, #FFB300); color: #111416; padding: 8px 14px; border-radius: 4px; font-weight: 700; text-decoration: none; }
+  a.open-faq { color: inherit; text-decoration: underline dotted var(--accent-amber, #FFB300); text-underline-offset: 3px; cursor: help; }
+</style>
+
+<button id="faqFab" type="button" aria-haspopup="dialog" aria-controls="faqPanel">
+  <span class="faq-fab-icon" aria-hidden="true">?</span> FAQ
+</button>
+
+<div id="faqOverlay"></div>
+
+<div id="faqPanel" role="dialog" aria-modal="true" aria-labelledby="faqPanelTitle">
+  <div class="faq-panel-head">
+    <div class="faq-panel-title">
+      <h2 id="faqPanelTitle">Quick Answers</h2>
+      <button id="faqClose" type="button" aria-label="Close FAQ">&times;</button>
+    </div>
+    <p class="faq-panel-sub">Look something up without losing your place.</p>
+    <input id="faqSearch" type="search" placeholder="Search: NDVI, wind, price, USB..." aria-label="Search questions" autocomplete="off">
+  </div>
+  <div class="faq-panel-body" id="faqPanelBody">
+    
+    <div class="faq-pop-group">
+      <div class="faq-pop-section">Quick Terms</div>
+      
+      <details class="faq-pop-item">
+        <summary>What is multispectral imagery?</summary>
+        <p>A multispectral camera records specific bands of light, including some you can't see, like red-edge and near-infrared. Healthy plants reflect a lot of near-infrared light; stressed plants reflect less. That difference shows up on the map before the problem is easy to spot from the ground. The DJI Mavic 3 Multispectral captures green, red, red-edge and near-infrared bands, plus a regular color camera.</p>
+      </details>
+      
+      <details class="faq-pop-item">
+        <summary>What is NDVI?</summary>
+        <p>NDVI (Normalized Difference Vegetation Index) compares near-infrared and red light to score how green and vigorous the plants are across the field. It's a good overall health and stand check, especially earlier in the season.</p>
+      </details>
+      
+      <details class="faq-pop-item">
+        <summary>What is NDRE?</summary>
+        <p>NDRE (Normalized Difference Red Edge) uses red-edge light instead of red. It sees deeper into thick canopy than NDVI, so it's more useful mid to late season and for spotting nitrogen-related stress.</p>
+      </details>
+      
+      <details class="faq-pop-item">
+        <summary>What is an orthomosaic?</summary>
+        <p>Hundreds of overlapping drone photos stitched and corrected into one accurate, to-scale map of the whole field or site. You can measure distances and areas right on it.</p>
+      </details>
+      
+      <details class="faq-pop-item">
+        <summary>What is a zone map?</summary>
+        <p>A field split into areas with similar crop health. Zones tell you where to scout, where to pull soil samples, and where a variable-rate or spot application could pay off. You and your agronomist decide what each zone gets.</p>
+      </details>
+      
+      <details class="faq-pop-item">
+        <summary>What does "spray-ready" mean?</summary>
+        <p>The zone map is exported in the file format your agronomist's software or your spray operator's system already reads, so it loads without retyping or redrawing anything. Rates are still set by you and your agronomist.</p>
+      </details>
+      
+      <details class="faq-pop-item">
+        <summary>What is RTK?</summary>
+        <p>RTK (Real-Time Kinematic) is a GPS correction that pins each photo down to within a few centimeters. Maps line up with your equipment and with flights from earlier in the season, so you can compare the same spot over time.</p>
+      </details>
+      
+      <details class="faq-pop-item">
+        <summary>What is ground-truthing?</summary>
+        <p>Walking out to the spots the map flags to see what's actually causing the problem: weeds, insects, disease, drainage, or a planter skip. The map shows you where to look; ground-truthing tells you why.</p>
+      </details>
+      
+      <details class="faq-pop-item">
+        <summary>How is this different from satellite images?</summary>
+        <p>Drone maps are far sharper, down to a few centimeters per pixel instead of several meters, so you can see individual rows and small problem spots. A drone also flies under the clouds, on your schedule, instead of waiting for a clear satellite pass.</p>
+      </details>
+      
+      <details class="faq-pop-item">
+        <summary>What is FAA Part 107?</summary>
+        <p>The FAA rule for commercial drone flights. It requires an FAA-certified remote pilot and sets limits on altitude, airspace, and flying over people. Any paid drone work has to be flown under Part 107.</p>
+      </details>
+      
+      <details class="faq-pop-item">
+        <summary>What is LAANC?</summary>
+        <p>LAANC (Low Altitude Authorization and Notification Capability) is how drone pilots get FAA permission to fly in controlled airspace near airports, like the area around Hutchinson Regional Airport.</p>
+      </details>
+      
+    </div>
+    
+    <div class="faq-pop-group">
+      <div class="faq-pop-section">Service & Area</div>
+      
+      <details class="faq-pop-item">
+        <summary>Where do you fly?</summary>
+        <p>Apex Vector is based in Hutchinson and serves Reno County and the surrounding counties of central Kansas. Travel within Reno County is included in every quote; jobs outside the county include a travel charge, quoted up front.</p>
+      </details>
+      
+      <details class="faq-pop-item">
+        <summary>What services do you offer?</summary>
+        <p>Multispectral crop-health mapping and field mapping, structure and roof inspections, construction and site mapping, and aerial photos and 4K video. Ag mapping is the specialty. See <a href="/operations.html">Flight Operations</a> for how each job is run.</p>
+      </details>
+      
+      <details class="faq-pop-item">
+        <summary>Are you licensed and insured?</summary>
+        <p>Every commercial flight is flown under FAA Part 107 rules by the Remote Pilot in Command, with drone liability insurance in place for the job. Proof of insurance is available on request before your flight.</p>
+      </details>
+      
+    </div>
+    
+    <div class="faq-pop-group">
+      <div class="faq-pop-section">Crop-Health Mapping</div>
+      
+      <details class="faq-pop-item">
+        <summary>What does a crop-health map look like?</summary>
+        <p>See the <a href="/faq.html#crop-example">side-by-side example on the FAQ page</a>. Drag the slider to compare a normal photo of a field with the same field as an NDVI crop-health map, with problem spots circled.</p>
+      </details>
+      
+      <details class="faq-pop-item">
+        <summary>What do I get from a crop-health flight?</summary>
+        <p>A high-resolution map of the whole field plus NDVI and NDRE crop-health maps from the multispectral camera. These show stress, stand gaps, and drainage problems before they're easy to see from the ground. Zone maps are delivered spray-ready, in the file format your agronomist or spray operator already uses.</p>
+      </details>
+      
+      <details class="faq-pop-item">
+        <summary>Do you spray, or set my application rates?</summary>
+        <p>No. Apex Vector supplies the data: maps, zones, and suggested spots to ground-truth or soil sample. You and your agronomist decide what to do and set the rates. If you use a spray drone operator, the zone files are built to hand straight to them.</p>
+      </details>
+      
+      <details class="faq-pop-item">
+        <summary>How do I receive my maps?</summary>
+        <p>As a download, or on a USB drive ready for your cab. Sales tax may apply to physical copies such as USB drives or prints.</p>
+      </details>
+      
+    </div>
+    
+    <div class="faq-pop-group">
+      <div class="faq-pop-section">Pricing & Payment</div>
+      
+      <details class="faq-pop-item">
+        <summary>How much does it cost?</summary>
+        <p>Ag mapping is priced per acre, inspections per structure, and media by the hour, with a minimum charge for small jobs. Use the estimator on <a href="/pricing.html">Rates &amp; Options</a> for a ballpark. Your final quote is confirmed after an airspace review and site survey.</p>
+      </details>
+      
+      <details class="faq-pop-item">
+        <summary>How does payment work?</summary>
+        <p>Jobs are billed in three steps: 30% when you sign the agreement, 40% when the flying is done, and 30% when your files are ready. Your files are released once the final payment clears.</p>
+      </details>
+      
+    </div>
+    
+    <div class="faq-pop-group">
+      <div class="faq-pop-section">Scheduling & Weather</div>
+      
+      <details class="faq-pop-item">
+        <summary>What happens if it's too windy?</summary>
+        <p>This is Kansas, so wind decides a lot. The pilot has final say on whether it's safe to fly. If wind, weather, or visibility rules out your date, the flight is moved to the next good window. Flight dates are confirmed 24 to 48 hours ahead, worked around your schedule.</p>
+      </details>
+      
+      <details class="faq-pop-item">
+        <summary>Do I need to be there on flight day?</summary>
+        <p>Not necessarily. Before the first flight we walk the site together to note the launch spot, power lines, livestock, and other hazards. On flight day you're welcome to watch from outside the 25-foot safety boundary.</p>
+      </details>
+      
+      <details class="faq-pop-item">
+        <summary>Can you fly near the Hutchinson airport?</summary>
+        <p>Often, yes. Flights in controlled airspace near Hutchinson Regional Airport (KHUT) require FAA authorization, which is requested and confirmed before your flight is scheduled.</p>
+      </details>
+      
+      <details class="faq-pop-item">
+        <summary>How do you check a site before flying?</summary>
+        <p>Every job gets the same standardized preflight check: airspace and flight restrictions, nearby airports, charted towers and power lines, and the weather, written up in a site survey and risk assessment before anything flies. I built a free version of that preflight tool for other Part 107 pilots, called <a href="https://getdronebrief.com/" target="_blank" rel="noopener">Drone Brief</a>, so you can see the kind of check your property gets.</p>
+      </details>
+      
+    </div>
+    
+    <div class="faq-pop-group">
+      <div class="faq-pop-section">Data & Privacy</div>
+      
+      <details class="faq-pop-item">
+        <summary>Who can see my field data?</summary>
+        <p>You. Your data is never sold or shared with marketers. It is kept in encrypted storage and shared only with your consent. Your images are used publicly, for example on this website, only if you give permission. Full details are in the <a href="/privacy.html">Privacy Policy</a>.</p>
+      </details>
+      
+      <details class="faq-pop-item">
+        <summary>Will the drone bother my neighbors or livestock?</summary>
+        <p>Flight plans stay on the authorized property and respect property lines, neighbors' privacy, and livestock. Cameras are not aimed at neighboring homes or people. If a flight catches the edge of a neighbor's field, home, vehicles, or people by accident, that area is cropped out or blurred in your finished files, and it is never shared, sold, or used for anything else.</p>
+      </details>
+      
+    </div>
+    
+    <div class="faq-pop-group">
+      <div class="faq-pop-section">About Apex Vector</div>
+      
+      <details class="faq-pop-item">
+        <summary>Who runs Apex Vector?</summary>
+        <p>Travis Cloke, a 10-year U.S. Army aviation veteran who worked on CH-47 Chinook helicopters, and a member of Vets to Drones. The same checklists and maintenance discipline from Army aviation go into every job.</p>
+      </details>
+      
+    </div>
+    
+    <div id="faqNoMatch">No match for that. Ask directly and you'll get an answer.</div>
+  </div>
+  <div class="faq-panel-foot">
+    <a class="faq-link" href="/traviscloke126/traviscloke126.github.io/preview-header2/faq.html">Full FAQ page</a>
+    <a href="#" class="faq-ask trigger-quote-modal">Ask a Question</a>
+  </div>
+</div>
+
+<script>
+(function () {
+  var body = document.body;
+  var fab = document.getElementById('faqFab');
+  var panel = document.getElementById('faqPanel');
+  var overlay = document.getElementById('faqOverlay');
+  var closeBtn = document.getElementById('faqClose');
+  var search = document.getElementById('faqSearch');
+  var noMatch = document.getElementById('faqNoMatch');
+  var bodyEl = document.getElementById('faqPanelBody');
+  var groups = panel.querySelectorAll('.faq-pop-group');
+  var lastFocus = null;
+
+  function filter(term) {
+    term = (term || '').trim().toLowerCase();
+    var any = false;
+    groups.forEach(function (g) {
+      var shown = 0;
+      g.querySelectorAll('.faq-pop-item').forEach(function (d) {
+        var hit = !term || d.textContent.toLowerCase().indexOf(term) !== -1;
+        d.style.display = hit ? '' : 'none';
+        if (!term) d.open = false;
+        if (hit) shown++;
+      });
+      g.style.display = shown ? '' : 'none';
+      if (shown) any = true;
+    });
+    noMatch.style.display = any ? 'none' : 'block';
+  }
+
+  function open(term) {
+    lastFocus = document.activeElement;
+    body.classList.add('faq-open');
+    search.value = term || '';
+    filter(term);
+    bodyEl.scrollTop = 0;
+    if (term) {
+      // Open the first matching question, preferring one whose title matches.
+      var items = Array.prototype.filter.call(panel.querySelectorAll('.faq-pop-item'), function (d) { return d.style.display !== 'none'; });
+      var best = items.find(function (d) { return d.querySelector('summary').textContent.toLowerCase().indexOf(term.toLowerCase()) !== -1; }) || items[0];
+      if (best) best.open = true;
+    }
+    closeBtn.focus({ preventScroll: true });
+  }
+
+  function close() {
+    body.classList.remove('faq-open');
+    if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+  }
+
+  fab.addEventListener('click', function () { open(''); });
+  closeBtn.addEventListener('click', close);
+  overlay.addEventListener('click', close);
+  search.addEventListener('input', function () { filter(search.value); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && body.classList.contains('faq-open')) close();
+  });
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('.open-faq');
+    if (t) { e.preventDefault(); open(t.getAttribute('data-faq') || ''); return; }
+    // Hand off to the quote form cleanly if they click "Ask a Question".
+    if (e.target.closest && e.target.closest('.trigger-quote-modal') && body.classList.contains('faq-open')) close();
+  }, true);
+})();
+</script>
+
+</body>
+</html>

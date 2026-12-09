@@ -24,10 +24,10 @@ Drone work often happens on job sites, farms, and industrial property that run t
 *   **Issued by:** Midwest OSHA Education Centers / National Safety Council / Barton Community College
 *   **Hours:** 2.6 Continuing Education Units covering compliance, hazard identification, and site risk.
 
-<p style="margin-top: 24px;"></p>
+<a href="/assets/images/Apex_Vector_FEMA_ICS-100.jpg" target="_blank" rel="noopener" title="Open the full-size certificate"><img src="/assets/images/Apex_Vector_FEMA_ICS-100.jpg" alt="Travis W Cloke FEMA IS-100.c Incident Command System Certificate" loading="lazy" width="1400" height="1082" style="max-width: 300px; width: 100%; height: auto; border-radius: 4px; border: 1px solid #d0d7de; margin: 30px 0 15px; display: block;"></a>
 
 *   **Credential:** FEMA IS-100.c, Introduction to the Incident Command System (ICS-100)
-*   **Issued by:** FEMA Emergency Management Institute
+*   **Issued by:** FEMA, National Disaster & Emergency Management University
 *   **Completed:** December 2026, 0.2 IACET Continuing Education Units
 
 ICS is the system fire departments, emergency managers, and response crews use to run an incident. If a job ties into storm cleanup or an emergency scene, I know how the chain of command works and how to fit into it.

@@ -39,10 +39,17 @@
     }
 
     @media (min-width: 768px) {
+      .flight-nav { padding: 15px 30px; }
+    }
+
+    /* One row (name and badge left, links right) only when the window is wide
+       enough for all of it; narrower windows stack the two neatly instead of wrapping */
+    @media (min-width: 1260px) {
       .flight-nav {
         flex-direction: row;
         justify-content: space-between;
-        padding: 15px 30px;
+        gap: 20px;
+        padding: 15px 24px;
       }
     }
 
@@ -54,6 +61,49 @@
       text-decoration: none;
       text-align: center;
       white-space: nowrap;
+    }
+
+    /* Left side of the top bar: brand name plus the Drone Brief badge */
+    .nav-left {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: nowrap;
+    }
+
+    /* Drone Brief badge: filled amber pill so it stands out next to the name */
+    .nav-dronebrief {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background-color: var(--accent-amber);
+      color: #111416;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 700;
+      line-height: 1;
+      padding: 5px 10px 5px 5px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 0 0 3px rgba(255, 179, 0, 0.18);
+      transition: background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .nav-dronebrief:hover { background-color: var(--accent-hover); box-shadow: 0 0 0 4px rgba(255, 179, 0, 0.28); }
+    .nav-dronebrief img { width: 22px; height: 22px; border-radius: 6px; display: block; }
+    .nav-dronebrief .nb-tag {
+      background-color: #111416;
+      color: var(--accent-amber);
+      font-size: 0.62rem;
+      letter-spacing: 0.8px;
+      padding: 3px 5px;
+      border-radius: 4px;
+    }
+    /* Very narrow phones: drop the FREE tag so the name and badge stay on one line */
+    @media (max-width: 400px) {
+      .nav-left { gap: 10px; }
+      .nav-brand { font-size: 1.15rem; letter-spacing: 1px; }
+      .nav-dronebrief .nb-tag { display: none; }
     }
 
     .nav-links {
@@ -83,6 +133,12 @@
       padding: 4px 12px;
     }
     .nav-links a.nav-login:hover { color: #111416; background-color: var(--accent-amber); }
+
+    /* Mid-size laptop windows: tighten the links a little so everything fits on one row */
+    @media (min-width: 1260px) and (max-width: 1399px) {
+      .nav-links { gap: 12px; }
+      .nav-links a { font-size: 0.85rem; }
+    }
 
     .mission-container {
       max-width: 960px;
@@ -383,7 +439,10 @@
 <body>
 
   <nav class="flight-nav">
-    <a href="{{ '/' | relative_url }}" class="nav-brand">APEX VECTOR</a>
+    <div class="nav-left">
+      <a href="{{ '/' | relative_url }}" class="nav-brand">APEX VECTOR</a>
+      <a href="https://getdronebrief.com/" class="nav-dronebrief" target="_blank" rel="noopener" title="Drone Brief: a free preflight planner for drone pilots"><img src="{{ '/assets/images/drone-brief-icon-64.png' | relative_url }}" alt="" width="22" height="22">Drone Brief<span class="nb-tag">FREE</span></a>
+    </div>
     <div class="nav-links">
       <a href="{{ '/' | relative_url }}">Mission Brief</a>
       <a href="{{ '/operations.html' | relative_url }}">Flight Operations</a>

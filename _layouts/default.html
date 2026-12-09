@@ -156,6 +156,10 @@
     .site-logo.site-logo-wings { width: min(560px, 92%); max-width: none; height: auto; }
     .hero-eyebrow { text-transform: uppercase; letter-spacing: 0.12em; font-weight: 700; font-size: 0.95rem; color: var(--text-secondary); margin: 0 0 0.5rem; }
     .hero-motto { font-style: italic; font-weight: 700; letter-spacing: 0.04em; color: var(--accent-amber); font-size: 1.05rem; margin: 0.25rem 0 0.75rem; }
+    .tool-callout { background-color: var(--card-bg); border: 1px solid var(--accent-border); border-left: 4px solid var(--accent-amber); border-radius: 6px; padding: 18px 22px; margin: 24px 0 8px; }
+    .tool-callout p { margin: 0 0 8px; }
+    .tool-callout p:last-child { margin-bottom: 0; }
+    .tool-callout .tool-callout-title { color: var(--accent-amber); font-weight: 700; font-size: 1.1rem; }
     .footer-motto { margin-top: 18px; color: #9EB1C2; font-size: 0.85rem; }
     .footer-motto em { color: var(--accent-amber); font-weight: 700; font-style: italic; }
     footer { text-align: center; padding: 40px 20px 60px; color: #627280; font-size: 0.85rem; border-top: 1px solid var(--accent-border); margin-top: 40px; }
@@ -419,7 +423,8 @@
     <div class="footer-motto"><em>Ad Astra, Ad Agros</em> &mdash; to the stars, to the fields. A nod to the Kansas state motto, <em>Ad Astra per Aspera</em>.</div>
     <br>
     &copy; {{ site.time | date: '%Y' }} Apex Vector LLC. All Rights Reserved. <span class="built-with">&bull; Site built with help from <a href="https://claude.ai" target="_blank" rel="noopener" style="color: #9EB1C2;">Claude</a></span><br>
-    Reno County, Kansas{% if site.phone and site.phone != "" %} &bull; <a href="tel:{{ site.phone | remove: ' ' | remove: '(' | remove: ')' | remove: '-' }}" style="color: #9EB1C2;">{{ site.phone }}</a>{% endif %} &bull; <a href="{{ '/privacy.html' | relative_url }}" style="color: #9EB1C2;">Privacy Policy</a>
+    Reno County, Kansas{% if site.phone and site.phone != "" %} &bull; <a href="tel:{{ site.phone | remove: ' ' | remove: '(' | remove: ')' | remove: '-' }}" style="color: #9EB1C2;">{{ site.phone }}</a>{% endif %} &bull; <a href="{{ '/privacy.html' | relative_url }}" style="color: #9EB1C2;">Privacy Policy</a><br>
+    Tools: <a href="https://getdronebrief.com/" target="_blank" rel="noopener" style="color: #9EB1C2;">Drone Brief</a>, a free preflight planner for drone pilots
   </footer>
   <!-- GLOBAL INTAKE INPUT MODAL -->
   <div id="missionModal">

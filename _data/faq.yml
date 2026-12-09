@@ -63,6 +63,8 @@
       a: "Not necessarily. Before the first flight we walk the site together to note the launch spot, power lines, livestock, and other hazards. On flight day you're welcome to watch from outside the 25-foot safety boundary."
     - q: "Can you fly near the Hutchinson airport?"
       a: "Often, yes. Flights in controlled airspace near Hutchinson Regional Airport (KHUT) require FAA authorization, which is requested and confirmed before your flight is scheduled."
+    - q: "How do you check a site before flying?"
+      a: "Every job gets the same standardized preflight check: airspace and flight restrictions, nearby airports, charted towers and power lines, and the weather, written up in a site survey and risk assessment before anything flies. I built a free version of that preflight tool for other Part 107 pilots, called <a href=\"https://getdronebrief.com/\" target=\"_blank\" rel=\"noopener\">Drone Brief</a>, so you can see the kind of check your property gets."
 
 - section: "Data & Privacy"
   items:

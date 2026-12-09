@@ -14,6 +14,11 @@ Every flight follows the same written process, start to finish. It's the same wa
 * **Airspace is cleared every time.** I check for flight restrictions and temporary closures, and get FAA authorization (LAANC) when the site is near an airport.
 * **Three signed steps, one job number.** (1) You sign the service agreement electronically through DocuSign. (2) We walk the site together and note the launch spot, power lines, livestock, and other hazards. (3) On flight day, I complete a written risk assessment before takeoff.
 
+<div class="tool-callout">
+<p class="tool-callout-title">I Built My Own Preflight System</p>
+<p>Every Apex Vector job starts with the same standardized site survey and risk packet. I also built a free public version of my preflight and quoting tool for fellow Part 107 pilots: <a href="https://getdronebrief.com/" target="_blank" rel="noopener">Drone Brief at GetDroneBrief.com</a>.</p>
+</div>
+
 ## 2. Safety Boundaries on Site
 
 Every takeoff and landing area is marked off with signs and flags:

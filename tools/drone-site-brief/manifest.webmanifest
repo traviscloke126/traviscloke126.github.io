@@ -1,0 +1,16 @@
+{
+  "name": "Drone Site Brief",
+  "short_name": "Drone Brief",
+  "description": "Free pre-flight planning for drone pilots: drop a pin, get a pre-filled site survey and risk sheet.",
+  "id": "/tools/drone-site-brief/",
+  "start_url": "/tools/drone-site-brief/",
+  "scope": "/tools/drone-site-brief/",
+  "display": "standalone",
+  "background_color": "#0f141c",
+  "theme_color": "#26323f",
+  "icons": [
+    { "src": "/tools/drone-site-brief/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/tools/drone-site-brief/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/tools/drone-site-brief/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

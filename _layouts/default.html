@@ -467,7 +467,7 @@
       <!-- Control A: Flight Operations Redirect -->
       <a href="{{ '/operations.html' | relative_url }}" style="background-color: transparent; border: 2px solid #FFB300; color: #FFB300; padding: 14px 28px; text-decoration: none; font-weight: bold; border-radius: 4px; font-size: 0.9rem;">See Flight Operations</a>
       <!-- Control B: Request Quote Intake Profile -->
-      <a href="#" class="trigger-quote-modal" onclick="event.preventDefault(); if (window.handleIntakeRouting) window.handleIntakeRouting();" style="background-color: #FFB300; color: #111416; padding: 14px 28px; text-decoration: none; font-weight: bold; border-radius: 4px; font-size: 0.9rem; display: inline-block;">Get a Quote</a>
+      <a href="#" class="trigger-quote-modal" style="background-color: #FFB300; color: #111416; padding: 14px 28px; text-decoration: none; font-weight: bold; border-radius: 4px; font-size: 0.9rem; display: inline-block;">Get a Quote</a>
     </div>
   </div>
   {% endunless %}
@@ -690,18 +690,9 @@
       if (usbActive) extras.push("USB drive for the cab");
       if (paperActive) extras.push("Printed flight log");
 
-      // Estimate the visitor built on the ROI calculator (saved for this browser tab,
-      // only after they entered their own numbers).
-      let estimatedValue = "";
-      try {
-        const est = JSON.parse(sessionStorage.getItem('apexEstimate') || "null");
-        if (est && est.total) estimatedValue = est.total + " (ROI calculator: " + est.service + ", " + est.scale + ")";
-      } catch (err) { /* storage blocked */ }
-
       const noteParts = [];
       if (rawNotes) noteParts.push(rawNotes);
       if (extras.length) noteParts.push("Also wants: " + extras.join(", ") + " (physical item requested: check sales tax)");
-      if (estimatedValue) noteParts.push("Website estimate: " + estimatedValue);
       const siteNotes = noteParts.join("\n").slice(0, 2000);
 
       const payload = {

@@ -439,27 +439,7 @@ title: ROI Calculator
         setText('proposal-calc-val-2', formatToUSD(q.adjustment));
 
         setText('proposal-display-scale', units.toLocaleString('en-US') + ' ' + cfg.unitCaps);
-
-        // Hand the estimate to the quote form (on any page, same tab) but only
-        // once the visitor has actually entered their own numbers.
-        if (window.__apexEstimateTouched) {
-            try {
-                sessionStorage.setItem('apexEstimate', JSON.stringify({
-                    total: formatToUSD(q.total),
-                    service: { ag: 'Ag mapping', infra: 'Inspection', groundworks: 'Earthwork' }[mode] || mode,
-                    scale: units.toLocaleString('en-US') + ' ' + cfg.unitWord.toLowerCase()
-                }));
-            } catch (err) { /* storage blocked: form just reports "Not calculated" */ }
-        }
     };
-
-    // Count the estimate as real only after the visitor edits a calculator input.
-    // Capture phase on document runs before the inputs' inline oninput handlers.
-    window.__apexEstimateTouched = false;
-    document.addEventListener('input', function (e) {
-        var ids = ['acres', 'fert', 'lab', 'input-penalty-risk'];
-        if (e.target && ids.indexOf(e.target.id) !== -1) window.__apexEstimateTouched = true;
-    }, true);
 
     // ------------------------------------------------------------------
     // 4. Proposal date
@@ -567,47 +547,6 @@ title: ROI Calculator
         }
         frame();
     })();
-
-    // ------------------------------------------------------------------
-    // 6. Intake routing (called from the layout's "Initiate Project Intake" link)
-    // ------------------------------------------------------------------
-    window.handleIntakeRouting = function () {
-        var scaleEl = $('acres');
-        var grossEl = $('proposal-final-gross');
-        var roiEl = $('total-savings');
-
-        if (scaleEl && grossEl && roiEl) {
-            var cfg = MODES[window.currentActiveMode];
-            var brief =
-                "====================================================\n" +
-                "       APEX VECTOR OPERATIONS DATA TRANSIT SYSTEM       \n" +
-                "====================================================\n" +
-                "MISSION PROFILE : " + cfg.intakeSector + "\n" +
-                "PROJECT SCALE   : " + (scaleEl.value || '0') + " " + cfg.unitWord + "\n" +
-                "ESTIMATED FEES  : " + grossEl.innerText + " (estimate)\n" +
-                "PROJECTED ROI   : " + roiEl.innerText + " Saved Operational Overhead\n" +
-                "====================================================\n" +
-                "RENO COUNTY HUB CONTROL: Please secure calendar lines for this flight pattern.\n\n" +
-                "Client Custom Notes (Type field names or instructions below):\n> ";
-
-            var box = document.querySelector('#missionModal textarea') ||
-                      document.getElementById('message') ||
-                      document.querySelector('textarea');
-            if (box) {
-                box.value = brief;
-                setTimeout(function () {
-                    box.focus();
-                    box.setSelectionRange(box.value.length, box.value.length);
-                }, 100);
-            }
-        }
-
-        var modal = $('missionModal');
-        if (modal) {
-            modal.style.display = 'flex';
-            modal.classList.add('active', 'show');
-        }
-    };
 
     // Run once on load (inputs call processMatrixROI via inline oninput)
     window.processMatrixROI();

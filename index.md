@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Mission Brief
-description: "Reno County's ag mapping specialist. Veteran-owned drone service in Hutchinson, KS: multispectral crop maps, spray-ready zone files, structure inspections, and aerial media."
+description: "Reno County's ag mapping specialist. SBA-certified service-disabled veteran-owned drone service in Hutchinson, KS: multispectral crop maps, spray-ready zone files, structure inspections, and aerial media."
 ---
 
 <div class="hero-section">
@@ -9,7 +9,7 @@ description: "Reno County's ag mapping specialist. Veteran-owned drone service i
     <div class="hero-motto">To the stars, to the fields</div>
     <div class="hero-eyebrow">Reno County's Ag Mapping Specialist</div>
     <h1 class="hero-headline">Military Aviation Discipline.<br>Aerial Data You Can Trust.</h1>
-    <div class="hero-subheadline">Apex Vector is a veteran-owned drone service based in Reno County. I fly crop scouting, field mapping, structure inspections, and aerial media across central Kansas, with the same checklists and maintenance standards I worked under on Army CH-47 Chinooks.</div>
+    <div class="hero-subheadline">Apex Vector is an SBA-certified Service-Disabled Veteran-Owned Small Business (SDVOSB) based in Reno County. I fly crop scouting, field mapping, structure inspections, and aerial media across central Kansas, with the same checklists and maintenance standards I worked under on Army CH-47 Chinooks.</div>
     <div class="cta-group">
         <a href="#" class="btn-primary trigger-quote-modal">Get a Quote</a>
         {% if site.phone and site.phone != "" %}
@@ -71,7 +71,9 @@ In Army aviation, skipping a step was never an option. I run your job the same w
         <a href="https://vetstodrones.org" class="v2d-badge" target="_blank" rel="noopener"><img src="{{ '/assets/images/v2d-member-badge.png' | relative_url }}" alt="Vets to Drones Member" width="96" height="96"></a>
         <span class="ao-badge"><img src="{{ '/assets/images/american-operator-badge.png' | relative_url }}" alt="Locally Owned and Operated, certified by American Operator" width="96" height="110"></span>
         <span class="p107-badge"><img src="{{ '/assets/images/part107-remote-pilot-badge.svg' | relative_url }}" alt="FAA Part 107 Certified Remote Pilot" width="96" height="110"></span>
+        <span class="sdvosb-badge"><img src="{{ '/assets/images/sdvosb-certified-badge.svg' | relative_url }}" alt="SBA-Certified Service-Disabled Veteran-Owned Small Business (SDVOSB)" width="96" height="110"></span>
         <p>10-year U.S. Army veteran. I served as a CH-47 Chinook Helicopter Repairer and aircrew member, keeping heavy-lift helicopters ready to fly. Before drones, I spent more than a year at a grain elevator in Wakefield, Kansas, where I saw firsthand how moisture, test weight, and dockage at the scale affect a farm's bottom line. Now I'm bringing that same standard home to Reno County.</p>
+        <p>Apex Vector LLC is certified by the U.S. Small Business Administration as a Service-Disabled Veteran-Owned Small Business (SDVOSB) and a Veteran-Owned Small Business (VOSB).</p>
         <a href="#" class="btn-primary trigger-quote-modal" style="display: inline-block; text-decoration: none; margin-top: 1rem;">Request a Quote</a>
     </div>
 </div>

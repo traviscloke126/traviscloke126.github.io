@@ -74,6 +74,7 @@ In Army aviation, skipping a step was never an option. I run your job the same w
         <span class="sdvosb-badge"><img src="{{ '/assets/images/sdvosb-certified-badge.svg' | relative_url }}" alt="SBA-Certified Service-Disabled Veteran-Owned Small Business (SDVOSB)" width="96" height="110"></span>
         <p>10-year U.S. Army veteran. I served as a CH-47 Chinook Helicopter Repairer and aircrew member, keeping heavy-lift helicopters ready to fly. Before drones, I spent more than a year at a grain elevator in Wakefield, Kansas, where I saw firsthand how moisture, test weight, and dockage at the scale affect a farm's bottom line. Now I'm bringing that same standard home to Reno County.</p>
         <p>Apex Vector LLC is certified by the U.S. Small Business Administration as a Service-Disabled Veteran-Owned Small Business (SDVOSB) and a Veteran-Owned Small Business (VOSB).</p>
+        <p class="cert-note">Registered on SAM.gov and SBA-certified as an SDVOSB and VOSB. Registration and certification details are available upon request.</p>
         <a href="#" class="btn-primary trigger-quote-modal" style="display: inline-block; text-decoration: none; margin-top: 1rem;">Request a Quote</a>
     </div>
 </div>

@@ -55,6 +55,7 @@ description: "Published drone service rates for Apex Vector LLC: per-acre crop-h
       <option value="earthwork">Construction / site mapping / stockpiles</option>
       <option value="inspection">Roof, structure, or tower inspection</option>
       <option value="media">Aerial photos & video (hourly)</option>
+      <option value="realestate">Real estate package (photos + short video)</option>
     </select>
   </div>
 
@@ -170,8 +171,8 @@ function runGraphicsEngine() {
     ctx.quadraticCurveTo(canvas.width/2, 125, canvas.width/2 + 60, 170);
     ctx.fill();
   } 
-  else if (activeProfile === 'media' || activeProfile === 'inspection') {
-    document.getElementById('telemetryMode').innerText = activeProfile === 'media' ? '4K_ORBIT' : 'STRUCT_INSPECT';
+  else if (activeProfile === 'media' || activeProfile === 'realestate' || activeProfile === 'inspection') {
+    document.getElementById('telemetryMode').innerText = activeProfile === 'inspection' ? 'STRUCT_INSPECT' : '4K_ORBIT';
     document.getElementById('telemetryAlt').innerText = Math.round(85 + Math.sin(time)*4);
     dronePos.x = canvas.width / 2 + Math.sin(time * 0.5) * 140;
     dronePos.y = 60 + Math.sin(time * 1.1) * 12;
@@ -237,6 +238,7 @@ function calculateEstimate() {
     ag: "2. About how many acres?",
     earthwork: "2. About how many acres is the site?",
     media: "2. About how many hours on site?",
+    realestate: "2. About how many hours on site?",
     inspection: "2. Enter Number of Structures:"
   };
   document.getElementById('inputLabel').innerText = labels[profile];
@@ -286,6 +288,10 @@ Includes close-range visual imagery and an annotated photo report.</p>
 <h3>4. Commercial &amp; Real Estate Media</h3>
 <p><span data-apex-price="media-line"><strong>$150 / hour</strong> on site, <strong>2-hour minimum ($300)</strong></span><br>
 Includes edited 4K stills and video clips delivered by download link.</p>
+
+<h3>5. Real Estate Listing Package</h3>
+<p><span data-apex-price="realestate-line"><strong>$300</strong> covers up to 2 hours on site &bull; <strong>$50 / hour</strong> after that</span><br>
+Includes aerial listing photos and a short video, delivered by download link.</p>
 
 <h3>Included With Every Mission</h3>
 <p><strong>Travel &amp; airspace:</strong> FAA airspace authorization, flight planning, and travel anywhere in Reno County are built into the rates above.<br>

@@ -50,6 +50,7 @@ Serving Hutchinson, Reno County, and the surrounding counties. Have these four t
         <label><input type="checkbox" name="services" value="model_stockpile"> 3D model / stockpile measurement</label>
         <label><input type="checkbox" name="services" value="inspection"> Roof or structure inspection</label>
         <label><input type="checkbox" name="services" value="media"> Aerial photos / 4K video</label>
+        <label><input type="checkbox" name="services" value="real_estate"> Real estate package (photos + short video)</label>
       </fieldset>
       <label class="avq-field avq-wide">4. When do you need it?<input name="timing" maxlength="300" placeholder="Preferred dates, a deadline, or repeat flights through the season"></label>
       <label class="avq-field avq-wide">Anything I should know about the site?<textarea name="siteNotes" rows="3" maxlength="2000" placeholder="Power lines, livestock, gates, trees, near an airport…"></textarea></label>

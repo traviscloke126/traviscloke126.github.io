@@ -19,17 +19,18 @@
   if (window.ApexPricing) return;   // already loaded on this page
 
   var SOURCE = window.APEX_RATES_URL || 'https://portal.apexvectoruas.com/_api/public/rates';
-  var CACHE_KEY = 'apexRates.v1';
+  var CACHE_KEY = 'apexRates.v2';
   var CACHE_DAYS = 45;     // ignore a saved copy older than this
   var TIMEOUT_MS = 6000;
 
-  // Backup copy of the portal rate card (as of 2026-12-09).
+  // Backup copy of the portal rate card (as of 2026-12-16).
   var BACKUP = {
     profiles: {
       ag:         { baseFee: 0,   baseCovers: 0,  tier1UpTo: 160,  tier1Rate: 5,   tier2UpTo: 640,  tier2Rate: 4,    tier3Rate: 3.25 },
       earthwork:  { baseFee: 750, baseCovers: 20, tier1UpTo: 100,  tier1Rate: 30,  tier2UpTo: null, tier2Rate: 15,   tier3Rate: null },
       inspection: { baseFee: 350, baseCovers: 1,  tier1UpTo: null, tier1Rate: 175, tier2UpTo: null, tier2Rate: null, tier3Rate: null },
-      media:      { baseFee: 0,   baseCovers: 0,  tier1UpTo: null, tier1Rate: 150, tier2UpTo: null, tier2Rate: null, tier3Rate: null }
+      media:      { baseFee: 0,   baseCovers: 0,  tier1UpTo: null, tier1Rate: 150, tier2UpTo: null, tier2Rate: null, tier3Rate: null },
+      realestate: { baseFee: 300, baseCovers: 2,  tier1UpTo: null, tier1Rate: 50,  tier2UpTo: null, tier2Rate: null, tier3Rate: null }
     },
     agMinimum: 350,
     mediaMinHours: 2,
@@ -37,8 +38,8 @@
   };
 
   var ROUND_UP = { inspection: true };   // structures are whole numbers
-  var UNIT = { ag: 'acre', earthwork: 'acre', inspection: 'structure', media: 'hour' };
-  var PROFILES = ['ag', 'earthwork', 'inspection', 'media'];
+  var UNIT = { ag: 'acre', earthwork: 'acre', inspection: 'structure', media: 'hour', realestate: 'hour' };
+  var PROFILES = ['ag', 'earthwork', 'inspection', 'media', 'realestate'];
 
   // ------------------------------------------------------------------
   // Checking data from the portal before it is used
@@ -116,6 +117,9 @@
     }
     if (profile === 'media') {
       return money(r.tier1Rate) + ' / ' + u + ' (' + current.mediaMinHours + '-' + u + ' minimum)';
+    }
+    if (profile === 'realestate') {
+      return money(r.baseFee) + ' package (up to ' + r.baseCovers + ' ' + u + 's) + ' + money(r.tier1Rate) + ' / ' + u + ' after';
     }
     var last = lastRate(r);
     if (r.baseFee > 0) {
@@ -201,10 +205,15 @@
       var r = current.profiles.media, h = current.mediaMinHours;
       return b(money(r.tier1Rate) + ' / hour') + ' on site, ' + b(h + '-hour minimum (' + money(h * r.tier1Rate) + ')');
     },
+    'realestate-line': function () {
+      var r = current.profiles.realestate;
+      return b(money(r.baseFee)) + ' covers up to ' + r.baseCovers + ' hours on site &bull; ' + b(money(r.tier1Rate) + ' / hour') + ' after that';
+    },
     'ag-unit': function () { return unitText('ag'); },
     'earthwork-unit': function () { return unitText('earthwork'); },
     'inspection-unit': function () { return unitText('inspection'); },
     'media-unit': function () { return unitText('media'); },
+    'realestate-unit': function () { return unitText('realestate'); },
     'phase-1': function () { return pct(current.phases[0]); },
     'phase-2': function () { return pct(current.phases[1]); },
     'phase-3': function () { return pct(current.phases[2]); }

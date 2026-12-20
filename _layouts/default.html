@@ -192,7 +192,11 @@
     .founder-then figcaption { font-size: 0.75rem; color: #627280; margin-top: 4px; }
     .founder-bio h3 { margin-top: 0; margin-bottom: 5px; }
     .v2d-badge { display: inline-block; margin: 4px 0 12px; }
-    .airdata-badge { display: flex; justify-content: center; margin: 14px auto 0; max-width: 100%; }
+    .airdata-badge { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; margin: 14px auto 0; max-width: 100%; }
+    .dronexl-badge { display: flex; flex-direction: column; justify-content: center; align-items: center; box-sizing: border-box; width: 216px; height: 57px; background-color: #161B1F; border: 1px solid var(--accent-amber); border-radius: 4px; text-decoration: none; line-height: 1.15; }
+    .dronexl-badge:hover { border-color: var(--accent-hover); background-color: #1C2227; }
+    .dronexl-small { color: #9EB1C2; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; }
+    .dronexl-name { color: var(--accent-amber); font-size: 1.15rem; font-weight: 700; }
     .airdata-record { margin-top: 6px; font-size: 0.8rem; }
     .airdata-record a { color: #9EB1C2; }
     .ao-banner { display: block; width: 100%; max-width: 320px; height: auto; margin: 20px auto 0; }
@@ -491,7 +495,7 @@
       <div class="badge">Local to Reno County</div>
     </div>
     <img src="{{ '/assets/images/american-operator-banner.png' | relative_url }}" alt="Locally Owned and Operated, certified by American Operator" class="ao-banner" width="320" height="54">
-    <div class="airdata-badge"><a href="https://certificates.airdata.com/IATAtz" target="_blank" rel="noopener"><img src="https://certificates.airdata.com/badge-png?i=IATAtz&amp;size=5" width="216" height="57" alt="Drone Safety Verified seal by AirData UAV" style="display:block;border:0;width:216px;height:57px"></a></div>
+    <div class="airdata-badge"><a href="https://certificates.airdata.com/IATAtz" target="_blank" rel="noopener"><img src="https://certificates.airdata.com/badge-png?i=IATAtz&amp;size=5" width="216" height="57" alt="Drone Safety Verified seal by AirData UAV" style="display:block;border:0;width:216px;height:57px"></a><a class="dronexl-badge" href="https://dronexl.co/drone-service-providers/apex-vector-llc-hutchinson-kansas/" target="_blank" rel="noopener"><span class="dronexl-small">Find us on</span><span class="dronexl-name">DroneXL</span></a></div>
     <div class="airdata-record"><a href="https://app.airdata.com/deck/i/J4QdwxUldf" target="_blank" rel="noopener">View my pilot record</a></div>
     <div class="footer-motto"><em>Ad Astra, Ad Agros</em> &mdash; to the stars, to the fields. A nod to the Kansas state motto, <em>Ad Astra per Aspera</em>.</div>
     <br>

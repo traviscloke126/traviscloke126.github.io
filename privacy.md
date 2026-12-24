@@ -14,7 +14,9 @@ Apex Vector LLC collects aerial data only for authorized client missions, and ha
 
 When you submit a project request, we receive the details you enter: your name or organization, email address, project location, project size, requested services, and any notes. If you used one of our calculators first, your estimate is included too.
 
-Project requests go to our customer portal, which is hosted by Floot, a third-party app hosting service. The portal saves your request to a client file so we can prepare your quote, emails us the details, and emails you a confirmation that we received it. We use this information only to respond to your request, prepare a quote, and plan your mission. We do not sell it, add you to marketing lists, or share it with anyone else.
+Project requests go to our customer portal, which is hosted by Floot, a third-party app hosting service. The portal saves your request to a client file so we can prepare your quote, emails us the details, and emails you a confirmation that we received it. We use this information only to respond to your request, prepare a quote, and plan your mission. We do not sell it or share it with anyone else.
+
+The request form also has an optional box for occasional Apex Vector updates, such as new services or rate changes. It is unticked unless you tick it. If you do, we may send you a few emails a year, and every one lets you unsubscribe. We add you to a mailing list only if you tick that box.
 
 This website does not use advertising cookies or tracking analytics.
 

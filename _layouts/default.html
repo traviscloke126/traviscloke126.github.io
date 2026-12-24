@@ -429,6 +429,10 @@
     .form-row { display: flex; gap: 1rem; flex-wrap: wrap; }
     .form-row .form-group { flex: 1; min-width: 200px; }
 
+    .intake-optin { align-items: flex-start; margin: 0 0 1.25rem; text-transform: none; }
+    .intake-optin input { margin-top: 0.2em; flex: none; }
+    .intake-optin-note { display: block; font-size: 0.8rem; color: #9EB1C2; margin-top: 2px; }
+
     #submitIntakeForm { width: 100%; background: #2563eb; color: #fff; border: none; border-radius: 4px; padding: 14px; font-weight: bold; text-transform: uppercase; cursor: pointer; transition: background 0.2s; }
     #submitIntakeForm:disabled { background: #4b5563; cursor: not-allowed; }
 
@@ -655,6 +659,11 @@
             <textarea id="intake-notes" rows="3" maxlength="1500" placeholder="Preferred dates, deadlines, gates, livestock, power lines..."></textarea>
           </div>
 
+          <label class="deliverable-label intake-optin" for="intake-updates">
+            <input type="checkbox" id="intake-updates" class="deliverable-checkbox-input">
+            <span>Send me occasional Apex Vector updates, like new services or rate changes. <span class="intake-optin-note">A few emails a year, never spam. Unsubscribe anytime.</span></span>
+          </label>
+
           <!-- spam trap: hidden from people, bots fill it in -->
           <div aria-hidden="true" style="position:absolute; left:-10000px; width:1px; height:1px; overflow:hidden;">
             <label for="intake-website">Website</label>
@@ -663,7 +672,7 @@
           <p id="intake-error" role="alert" style="display:none; color:#ff8a80; font-size:0.9rem; margin:0 0 1rem;"></p>
           <button type="submit" id="submitIntakeForm">Send Request</button>
           <p style="font-size: 0.75rem; color: #8b98a5; margin: 0.75rem 0 0; text-align: center;">
-            We use your information only to respond to this request. See our <a href="{{ '/privacy.html' | relative_url }}" style="color: #FFB300;">Privacy Policy</a>.
+            We use your information only to respond to this request, plus the occasional update if you tick the box above. See our <a href="{{ '/privacy.html' | relative_url }}" style="color: #FFB300;">Privacy Policy</a>.
           </p>
         </form>
       </div>
@@ -778,6 +787,7 @@
       const usbActive = document.getElementById('req-usb-drive').checked;
       const paperActive = document.getElementById('req-paper-log').checked;
       const honeypot = document.getElementById('intake-website').value;
+      const wantsUpdates = document.getElementById('intake-updates').checked;
 
       const extras = [];
       if (usbActive) extras.push("USB drive for the cab");
@@ -792,7 +802,7 @@
         name: clientName, business: "", email: clientEmail, phone: clientPhone,
         location: targetLoc, size: assetScale,
         services: INTAKE_SERVICES[dataType] || [],
-        timing: "", siteNotes: siteNotes, website: honeypot, startedAt: intakeStartedAt
+        timing: "", siteNotes: siteNotes, updates: wantsUpdates, website: honeypot, startedAt: intakeStartedAt
       };
       if (window.ApexAddress) window.ApexAddress.addTo(payload, document.getElementById('intake-location'));
 
@@ -800,7 +810,7 @@
         "&body=" + encodeURIComponent(
           "Name / Business: " + clientName + "\nEmail: " + clientEmail + "\nPhone: " + clientPhone +
           "\nLocation: " + targetLoc + "\nSize: " + assetScale + "\nWhat I need: " + dataLabel +
-          "\nNotes: " + siteNotes);
+          "\nNotes: " + siteNotes + (wantsUpdates ? "\nYes, send me occasional updates." : ""));
 
       submitBtn.innerText = "SENDING...";
       submitBtn.disabled = true;

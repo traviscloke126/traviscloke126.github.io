@@ -55,12 +55,13 @@ Serving Hutchinson, Reno County, and the surrounding counties. Have these four t
       </fieldset>
       <label class="avq-field avq-wide">4. When do you need it?<input name="timing" maxlength="300" placeholder="Preferred dates, a deadline, or repeat flights through the season"></label>
       <label class="avq-field avq-wide">Anything I should know about the site?<textarea name="siteNotes" rows="3" maxlength="2000" placeholder="Power lines, livestock, gates, trees, near an airport…"></textarea></label>
+      <label class="avq-wide avq-optin"><input type="checkbox" name="updates" value="yes"> <span>Send me occasional Apex Vector updates, like new services or rate changes. <span class="avq-optin-note">A few emails a year, never spam. Unsubscribe anytime.</span></span></label>
       <!-- spam trap: hidden from people, bots fill it in -->
       <label class="avq-hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
     </div>
     <p id="avq-error" role="alert" style="display:none; color:#ff8a80; margin:1rem 0 0;"></p>
     <button type="submit" id="avq-submit" class="btn-intake">Send My Request</button>
-    <p style="margin:0.9rem 0 0; font-size:0.8rem; color:#9EB1C2;">I use your information only to respond to this request. See the <a href="{{ '/privacy.html' | relative_url }}" style="color:#FFB300;">Privacy Policy</a>.</p>
+    <p style="margin:0.9rem 0 0; font-size:0.8rem; color:#9EB1C2;">I use your information only to respond to this request, plus the occasional update if you tick the box above. See the <a href="{{ '/privacy.html' | relative_url }}" style="color:#FFB300;">Privacy Policy</a>.</p>
   </form>
   <div id="avq-done" style="display:none; text-align:center;" tabindex="-1">
     <h3 style="color:#FFB300; margin-top:0;">Got it. Thank you!</h3>
@@ -79,6 +80,9 @@ Serving Hutchinson, Reno County, and the surrounding counties. Have these four t
   #av-quote .avq-checks legend { padding:0 6px; }
   #av-quote .avq-checks label { display:flex; align-items:flex-start; gap:8px; font-weight:400; margin:6px 0; }
   #av-quote .avq-checks input { margin-top:0.3em; flex:none; }
+  #av-quote .avq-optin { display:flex; align-items:flex-start; gap:10px; color:#E0E4E6; font-size:0.9rem; cursor:pointer; }
+  #av-quote .avq-optin input { margin-top:0.25em; flex:none; width:1rem; height:1rem; accent-color:#2563eb; }
+  #av-quote .avq-optin-note { display:block; font-size:0.8rem; color:#9EB1C2; margin-top:2px; }
   #av-quote .avq-hint { font-size:0.78rem; font-weight:400; color:#9EB1C2; order:3; }
   #av-quote .avq-field .avaddr-list, #av-quote .avq-field .avaddr-note { order:2; }
   #av-quote .avq-hp { position:absolute; left:-10000px; width:1px; height:1px; overflow:hidden; }
@@ -104,7 +108,8 @@ Serving Hutchinson, Reno County, and the surrounding counties. Have these four t
   function fallbackLink(data) {
     var body = "Name: " + data.name + "\nBusiness: " + data.business + "\nEmail: " + data.email + "\nPhone: " + data.phone +
       "\nLocation: " + data.location + "\nSize: " + data.size + "\nServices: " + data.services.join(", ") +
-      "\nTiming: " + data.timing + "\nSite notes: " + data.siteNotes;
+      "\nTiming: " + data.timing + "\nSite notes: " + data.siteNotes +
+      (data.updates ? "\nYes, send me occasional updates." : "");
     return "mailto:travis@apexvectoruas.com?subject=" + encodeURIComponent("Quote Request - Apex Vector LLC") + "&body=" + encodeURIComponent(body);
   }
 
@@ -132,7 +137,8 @@ Serving Hutchinson, Reno County, and the surrounding counties. Have these four t
       email: (f.get("email") || "").trim(), phone: (f.get("phone") || "").trim(),
       location: (f.get("location") || "").trim(), size: (f.get("size") || "").trim(),
       services: f.getAll("services"), timing: (f.get("timing") || "").trim(),
-      siteNotes: (f.get("siteNotes") || "").trim(), website: f.get("website") || "", startedAt: startedAt
+      siteNotes: (f.get("siteNotes") || "").trim(), updates: f.get("updates") === "yes",
+      website: f.get("website") || "", startedAt: startedAt
     };
     if (window.ApexAddress) window.ApexAddress.addTo(data, form.elements.location);
     if (!data.name || !data.email || !data.location) {

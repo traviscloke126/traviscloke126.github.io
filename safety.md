@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Airworthiness & Safety
-description: "How Apex Vector LLC keeps every drone job safe: Army aviation maintenance habits, OSHA 511 and FEMA ICS-100 and NIMS training, marked safety boundaries, airspace authorization, and a scored risk check before every flight."
+description: "How Apex Vector LLC keeps every drone job safe: Army aviation maintenance habits, OSHA 511 and FEMA ICS-100, ICS-200, NIMS and National Response Framework training, marked safety boundaries, airspace authorization, and a scored risk check before every flight."
 ---
 
 # Safety Comes First, Every Flight
@@ -37,6 +37,18 @@ Drone work often happens on job sites, farms, and industrial property that run t
     <img src="/assets/images/Apex_Vector_FEMA_IS-700.jpg" alt="Travis W Cloke FEMA IS-700.b National Incident Management System Certificate" loading="lazy" width="600" height="464" style="width: 100%; height: auto; border-radius: 4px; border: 1px solid #d0d7de; margin-bottom: 10px; display: block;">
     <p style="font-size: 0.9em; line-height: 1.4; color: #586069; margin: 0 0 8px;"><strong style="color: #24292e;">Issued by:</strong> FEMA, National Disaster &amp; Emergency Management University<br><strong style="color: #24292e;">Completed:</strong> December 2026, 0.4 IACET CEU</p>
     <p style="font-size: 0.9em; line-height: 1.4; color: #586069; margin-bottom: 0;">NIMS is the national playbook that lets agencies, utilities, and private crews work together during a disaster. It covers how resources are requested, shared, and tracked, so I can plug into a larger response without getting in the way.</p>
+  </div>
+  <div style="flex: 1; min-width: 250px; border: 1px solid #e1e4e8; padding: 15px; border-radius: 6px; background-color: #f6f8fa;">
+    <h4 style="margin-top: 0; color: #24292e;">📋 FEMA IS-200.c: ICS for Initial Response</h4>
+    <img src="/assets/images/Apex_Vector_FEMA_IS-200.jpg" alt="Travis W Cloke FEMA IS-200.c Basic Incident Command System for Initial Response Certificate" loading="lazy" width="600" height="464" style="width: 100%; height: auto; border-radius: 4px; border: 1px solid #d0d7de; margin-bottom: 10px; display: block;">
+    <p style="font-size: 0.9em; line-height: 1.4; color: #586069; margin: 0 0 8px;"><strong style="color: #24292e;">Issued by:</strong> FEMA, National Disaster &amp; Emergency Management University<br><strong style="color: #24292e;">Completed:</strong> December 2026, 0.4 IACET CEU</p>
+    <p style="font-size: 0.9em; line-height: 1.4; color: #586069; margin-bottom: 0;">IS-200.c builds on IS-100.c for the first hours of an incident: who leads, how the job is briefed and handed off, and how each person reports. On a response job, I know who I answer to and how to keep them updated.</p>
+  </div>
+  <div style="flex: 1; min-width: 250px; border: 1px solid #e1e4e8; padding: 15px; border-radius: 6px; background-color: #f6f8fa;">
+    <h4 style="margin-top: 0; color: #24292e;">🇺🇸 FEMA IS-800.d: National Response Framework</h4>
+    <img src="/assets/images/Apex_Vector_FEMA_IS-800.jpg" alt="Travis W Cloke FEMA IS-800.d National Response Framework, An Introduction Certificate" loading="lazy" width="600" height="464" style="width: 100%; height: auto; border-radius: 4px; border: 1px solid #d0d7de; margin-bottom: 10px; display: block;">
+    <p style="font-size: 0.9em; line-height: 1.4; color: #586069; margin: 0 0 8px;"><strong style="color: #24292e;">Issued by:</strong> FEMA, National Disaster &amp; Emergency Management University<br><strong style="color: #24292e;">Completed:</strong> December 2026, 0.3 IACET CEU</p>
+    <p style="font-size: 0.9em; line-height: 1.4; color: #586069; margin-bottom: 0;">The National Response Framework explains how local, state, and federal agencies, businesses, and volunteers each take a role when a disaster hits. It helps me understand where a private drone crew like mine fits in a big response.</p>
   </div>
 </div>
 

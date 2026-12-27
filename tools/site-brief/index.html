@@ -676,6 +676,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
 :root{--bg:#f4f6f9;--card:#fff;--ink:#16202e;--muted:#5b6779;--line:#d8dee8;--navy:#1c2640;--gold:#e8a317;--ok:#1d7a46;--warn:#a5520a;--bad:#b42318}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0f141c;--card:#18202c;--ink:#e6ebf2;--muted:#9aa6b8;--line:#2a3545;--navy:#0b111b;--ok:#4cc38a;--warn:#f0a050;--bad:#ff7b6e}}
 :root{color-scheme:light dark}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark}
 :root[data-theme="dark"]{--bg:#0f141c;--card:#18202c;--ink:#e6ebf2;--muted:#9aa6b8;--line:#2a3545;--navy:#0b111b;--ok:#4cc38a;--warn:#f0a050;--bad:#ff7b6e}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}

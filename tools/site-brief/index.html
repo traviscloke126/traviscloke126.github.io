@@ -791,6 +791,9 @@ select{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:8
 #fleetBox label.filebtn input{display:none}
 .danger{background:transparent;border:1px solid color-mix(in srgb,var(--bad) 60%,transparent);color:var(--bad)}
 #fleetMsg{margin:8px 0 0}
+#fleetForm label.chk{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:14px;margin:14px 0 4px;cursor:pointer}
+#fleetForm label.chk input{width:20px;height:20px;accent-color:var(--bad)}
+.fl-item .oos{color:var(--bad);font-weight:600}
 </style>
 </head>
 <body>
@@ -860,6 +863,8 @@ select{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:8
             <div><label for="fl_weight">Takeoff weight in grams (with any module)</label><input id="fl_weight" type="number" min="0" max="25000" step="1"></div>
             <div></div>
           </div>
+          <label class="chk"><input type="checkbox" id="fl_oos"> Out of service (keep it saved, but hide it from the Aircraft list)</label>
+          <div id="fl_oosWrap"><label for="fl_oosNote">Why it's out of service (optional)</label><input id="fl_oosNote" type="text" maxlength="40" placeholder="Prop damage, in for repair, registration lapsed"></div>
           <div class="btns">
             <button type="submit" class="primary">Save drone</button>
             <button type="button" class="ghost" id="fleetCancel">Cancel</button>
@@ -2360,7 +2365,7 @@ function saveBlob(blob, name) {
 // ---- company drones: kept only in this browser (localStorage), with a backup file to move it ----
 const Fleet = (() => {
   const KEY = 'apex.fleet.v1';
-  const F = ['name', 'model', 'serial', 'faaReg', 'faaExp', 'rid', 'ridSerial', 'weight', 'controller'];
+  const F = ['name', 'model', 'serial', 'faaReg', 'faaExp', 'rid', 'ridSerial', 'weight', 'controller', 'oosNote'];
   const RID = { builtin: 'Remote ID built in', module: 'Remote ID module', none: 'No Remote ID (FRIA only)' };
   const seed = () => ({ v: 1, sel: 'flip', drones: [{ id: 'flip', name: 'DJI Flip', model: 'DJI Flip', serial: '', faaReg: '', faaExp: '', rid: 'module', ridSerial: '', weight: '', controller: 'DJI RC 2' }] });
   const newId = () => 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -2374,18 +2379,21 @@ const Fleet = (() => {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(x.faaExp)) x.faaExp = '';
       if (x.weight && !(+x.weight > 0)) x.weight = '';
       x.faaReg = x.faaReg.toUpperCase();
+      x.oos = d.oos === true || d.oos === '1' || d.oos === 'true' ? '1' : '';
+      if (!x.oos) x.oosNote = '';
       if (!x.name && !x.model) continue;
       if (out.drones.some((y) => y.id === x.id)) x.id = newId();
       out.drones.push(x);
     }
-    out.sel = j && out.drones.some((d) => d.id === j.sel) ? j.sel : null;
+    out.sel = j && out.drones.some((d) => d.id === j.sel && !d.oos) ? j.sel : null;
     return out;
   }
   let st;
   try { const raw = localStorage.getItem(KEY); st = raw ? clean(JSON.parse(raw)) : seed(); } catch (e) { st = seed(); }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); return true; } catch (e) { return false; } }
   save();
-  const cur = () => st.drones.find((d) => d.id === st.sel) || null;
+  const cur = () => st.drones.find((d) => d.id === st.sel && !d.oos) || null;
+  const ready = () => st.drones.filter((d) => !d.oos);
   const label = (d) => d.name || d.model;
   const fullName = (d) => d.name && d.model && d.name.toLowerCase().indexOf(d.model.toLowerCase()) < 0 ? d.name + ' (' + d.model + ')' : label(d);
   const usDate = (iso) => { const [y, m, dd] = iso.split('-'); return +m + '/' + +dd + '/' + y; };
@@ -2423,7 +2431,12 @@ const Fleet = (() => {
   }
   function sumHtml() {
     const d = cur();
-    if (!d) return st.drones.length ? 'No aircraft picked. The sheets leave the aircraft blank.' : 'No drones saved yet. Tap Edit drones to add one.';
+    if (!d) {
+      const off = st.drones.length - ready().length;
+      if (!st.drones.length) return 'No drones saved yet. Tap Edit drones to add one.';
+      if (!ready().length) return '<span class="warnt">Every saved drone is marked out of service.</span> Tap Edit drones to put one back.';
+      return 'No aircraft picked. The sheets leave the aircraft blank.' + (off ? ' ' + off + ' drone' + (off === 1 ? ' is' : 's are') + ' out of service and hidden.' : '');
+    }
     const r = regState(d), bits = [];
     if (d.faaReg) bits.push('FAA reg ' + esc(d.faaReg));
     else bits.push('<span class="warnt">FAA registration not entered</span>');
@@ -2447,10 +2460,11 @@ const Fleet = (() => {
   }
   function paint() {
     const sel = $('drone');
-    sel.innerHTML = '<option value="">' + (st.drones.length ? 'No aircraft picked' : 'No drones saved yet') + '</option>' +
-      st.drones.map((d) => '<option value="' + esc(d.id) + '"' + (d.id === st.sel ? ' selected' : '') + '>' + esc(fullName(d)) + '</option>').join('');
+    sel.innerHTML = '<option value="">' + (ready().length ? 'No aircraft picked' : st.drones.length ? 'No drone in service' : 'No drones saved yet') + '</option>' +
+      ready().map((d) => '<option value="' + esc(d.id) + '"' + (d.id === st.sel ? ' selected' : '') + '>' + esc(fullName(d)) + '</option>').join('');
     $('droneSum').innerHTML = sumHtml();
     $('fleetList').innerHTML = st.drones.length ? st.drones.map((d) => '<div class="fl-item"><div><b>' + esc(fullName(d)) + '</b><span>' +
+      (d.oos ? '<span class="oos">Out of service' + (d.oosNote ? ': ' + esc(d.oosNote) : '') + '</span> · ' : '') +
       esc([d.faaReg ? 'FAA ' + d.faaReg : 'No FAA number yet', d.serial ? 'S/N ' + d.serial : 'no serial yet', d.rid ? RID[d.rid] : ''].filter(Boolean).join(' · ')) +
       '</span></div><button type="button" class="ghost" data-edit="' + esc(d.id) + '">Edit</button></div>').join('') : '<p class="note">No drones saved.</p>';
     paintRow();
@@ -2465,24 +2479,27 @@ const Fleet = (() => {
     $('fl_name').value = v.name || ''; $('fl_model').value = v.model || ''; $('fl_serial').value = v.serial || ''; $('fl_ctrl').value = v.controller || '';
     $('fl_reg').value = v.faaReg || ''; $('fl_exp').value = v.faaExp || ''; $('fl_rid').value = v.rid || ''; $('fl_ridSerial').value = v.ridSerial || ''; $('fl_weight').value = v.weight || '';
     $('fl_ridSerialWrap').hidden = $('fl_rid').value !== 'module';
+    $('fl_oos').checked = !!v.oos; $('fl_oosNote').value = v.oosNote || ''; $('fl_oosWrap').hidden = !v.oos;
     $('fleetDel').hidden = !d;
     $('fleetMain').hidden = true; $('fleetForm').hidden = false; msg('');
     $('fl_name').focus();
   }
   function closeForm() { editing = null; $('fleetForm').hidden = true; $('fleetMain').hidden = false; }
+  $('fl_oos').onchange = () => { $('fl_oosWrap').hidden = !$('fl_oos').checked; };
   $('fl_rid').onchange = () => { $('fl_ridSerialWrap').hidden = $('fl_rid').value !== 'module'; };
   $('fleetForm').onsubmit = (e) => {
     e.preventDefault();
     const x = { id: editing || newId(), name: $('fl_name').value, model: $('fl_model').value, serial: $('fl_serial').value, controller: $('fl_ctrl').value,
-      faaReg: $('fl_reg').value, faaExp: $('fl_exp').value, rid: $('fl_rid').value, ridSerial: $('fl_rid').value === 'module' ? $('fl_ridSerial').value : '', weight: $('fl_weight').value };
+      faaReg: $('fl_reg').value, faaExp: $('fl_exp').value, rid: $('fl_rid').value, ridSerial: $('fl_rid').value === 'module' ? $('fl_ridSerial').value : '', weight: $('fl_weight').value,
+      oos: $('fl_oos').checked, oosNote: $('fl_oosNote').value };
     const c = clean({ drones: [x] }).drones[0];
     if (!c) { msg('Give the drone a name or a make and model.'); return; }
     c.id = x.id;
     const i = st.drones.findIndex((d) => d.id === c.id);
     if (i >= 0) st.drones[i] = c; else st.drones.push(c);
-    st.sel = c.id;
+    if (!c.oos) st.sel = c.id; else if (st.sel === c.id) st.sel = null;
     closeForm(); paint();
-    msg(save() ? 'Saved ' + label(c) + ' on this device.' : 'Could not save on this device (private browsing?). It works until you close the page.');
+    msg(save() ? 'Saved ' + label(c) + (c.oos ? ' as out of service. It\'s hidden from the Aircraft list until you turn that off.' : ' on this device.') : 'Could not save on this device (private browsing?). It works until you close the page.');
   };
   $('fleetCancel').onclick = () => { closeForm(); msg(''); };
   $('fleetDel').onclick = () => {
@@ -2517,7 +2534,7 @@ const Fleet = (() => {
       if (f.size > 200000) throw new Error('too big');
       const c = clean(JSON.parse(await f.text()));
       if (!c.drones.length) { msg('That file has no drones in it, so nothing changed.'); return; }
-      st = c; if (!st.sel) st.sel = st.drones[0].id;
+      st = c; if (!st.sel && ready().length) st.sel = ready()[0].id;
       save(); closeForm(); paint();
       msg('Loaded ' + c.drones.length + ' drone' + (c.drones.length === 1 ? '' : 's') + ' from ' + f.name + '. This replaced the list on this device.');
     } catch (e) { msg('That file isn\'t a drone backup from this page, so nothing changed.'); }

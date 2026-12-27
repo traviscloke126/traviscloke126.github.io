@@ -675,6 +675,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 <style>
 :root{--bg:#f4f6f9;--card:#fff;--ink:#16202e;--muted:#5b6779;--line:#d8dee8;--navy:#1c2640;--gold:#e8a317;--ok:#1d7a46;--warn:#a5520a;--bad:#b42318}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0f141c;--card:#18202c;--ink:#e6ebf2;--muted:#9aa6b8;--line:#2a3545;--navy:#0b111b;--ok:#4cc38a;--warn:#f0a050;--bad:#ff7b6e}}
+:root{color-scheme:light dark}
 :root[data-theme="dark"]{--bg:#0f141c;--card:#18202c;--ink:#e6ebf2;--muted:#9aa6b8;--line:#2a3545;--navy:#0b111b;--ok:#4cc38a;--warn:#f0a050;--bad:#ff7b6e}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -684,6 +685,7 @@ header span{color:#c9d2e0;font-size:13px;display:block}
 main{max-width:760px;margin:0 auto;padding:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
 label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input[type=date]{cursor:pointer}
 input[type=text],input[type=date],input[type=number]{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:16px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .row3{display:grid;grid-template-columns:1fr 1fr 90px;gap:10px}
@@ -2689,6 +2691,11 @@ for (const [id, key] of [['fSS', 'ss'], ['fFRA', 'fra']]) {
   };
 }
 $('loc').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('go').click(); });
+// a click anywhere on a date box opens the calendar (desktop browsers otherwise open it only from the small icon)
+document.addEventListener('click', (e) => {
+  const el = e.target;
+  if (el && el.tagName === 'INPUT' && el.type === 'date' && typeof el.showPicker === 'function') { try { el.showPicker(); } catch (er) {} }
+});
 (() => {
   const q = new URLSearchParams(location.search), pin = q.get('pin');
   const p = pin && SiteBrief.parseCoords(pin);

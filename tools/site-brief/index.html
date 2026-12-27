@@ -857,7 +857,7 @@ select{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:8
             <div id="fl_ridSerialWrap"><label for="fl_ridSerial">Module serial number</label><input id="fl_ridSerial" type="text" maxlength="40"></div>
           </div>
           <div class="row">
-            <div><label for="fl_weight">Takeoff weight with module (grams)</label><input id="fl_weight" type="number" min="0" max="25000" step="1"></div>
+            <div><label for="fl_weight">Takeoff weight in grams (with any module)</label><input id="fl_weight" type="number" min="0" max="25000" step="1"></div>
             <div></div>
           </div>
           <div class="btns">
@@ -2443,7 +2443,7 @@ const Fleet = (() => {
     const tr = document.createElement('tr'); tr.id = 'droneRow';
     tr.innerHTML = '<td>Aircraft</td><td>' + esc(ac) + '</td>';
     const rows = tb.querySelectorAll('tr');
-    tb.insertBefore(tr, rows.length > 1 ? rows[1] : null);
+    if (rows.length > 1) rows[1].before(tr); else (tb.tBodies[0] || tb).appendChild(tr);
   }
   function paint() {
     const sel = $('drone');

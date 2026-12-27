@@ -768,6 +768,29 @@ a{color:inherit}
 .rrows div.hi{background:rgba(255,255,255,.34)}
 #risk .rfoot{margin:18px 0 0;padding:12px 0 0;border-top:2px solid var(--line)}
 .riskjump{margin:10px 0 0}
+/* ---- company drones ---- */
+select{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:16px}
+.fleetpick{display:flex;gap:8px;align-items:stretch}
+.fleetpick select{flex:1;min-width:0}
+.fleetpick button{flex:none;padding:9px 14px;font-size:14px}
+#droneSum{margin:6px 0 0}
+#droneSum .bad{color:var(--bad);font-weight:600}
+#droneSum .warnt{color:var(--warn);font-weight:600}
+#fleetBox{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0 0;background:var(--bg)}
+#fleetBox h3{margin:0 0 4px;font-size:15px}
+.fl-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.fl-item:first-child{border-top:0}
+.fl-item div{flex:1;min-width:0}
+.fl-item b{display:block}
+.fl-item span{font-size:13px;color:var(--muted)}
+.fl-item button{flex:none;padding:7px 12px;font-size:14px}
+#fleetForm{margin-top:8px}
+#fleetForm input[type=text],#fleetForm input[type=date],#fleetForm input[type=number],#fleetForm select{background:var(--card)}
+#fleetForm .btns button,#fleetBox .btns button,#fleetBox .btns label.filebtn{padding:9px 14px;font-size:14px}
+#fleetBox label.filebtn{display:inline-block;margin:0;border:1px solid var(--line);border-radius:8px;color:var(--ink);cursor:pointer;font-size:14px}
+#fleetBox label.filebtn input{display:none}
+.danger{background:transparent;border:1px solid color-mix(in srgb,var(--bad) 60%,transparent);color:var(--bad)}
+#fleetMsg{margin:8px 0 0}
 </style>
 </head>
 <body>
@@ -798,6 +821,53 @@ a{color:inherit}
     <div class="row">
       <div><label for="mid">Mission ID (optional)</label><input id="mid" type="text"></div>
       <div><label for="cli">Client (optional)</label><input id="cli" type="text"></div>
+    </div>
+    <div id="fleet">
+      <label for="drone">Aircraft</label>
+      <div class="fleetpick"><select id="drone"></select><button type="button" class="ghost" id="fleetEdit" aria-expanded="false" aria-controls="fleetBox">Edit drones</button></div>
+      <div id="droneSum" class="note" aria-live="polite"></div>
+      <div id="fleetBox" hidden>
+        <div id="fleetMain">
+          <h3>Company drones</h3>
+          <p class="note">Saved on this device only. Nothing here is sent anywhere or put on the website. Save a backup file and load it on your other phone or computer.</p>
+          <div id="fleetList"></div>
+          <div class="btns">
+            <button type="button" class="primary" id="fleetAdd">Add a drone</button>
+            <button type="button" class="ghost" id="fleetExport">Save backup file</button>
+            <label class="filebtn ghost">Load backup file<input type="file" id="fleetImport" accept="application/json,.json"></label>
+            <button type="button" class="ghost" id="fleetDone">Done</button>
+          </div>
+        </div>
+        <form id="fleetForm" hidden autocomplete="off">
+          <h3 id="fleetFormTitle">Drone details</h3>
+          <div class="row">
+            <div><label for="fl_name">Name you call it</label><input id="fl_name" type="text" maxlength="40" placeholder="Flip 1"></div>
+            <div><label for="fl_model">Make and model</label><input id="fl_model" type="text" maxlength="40" placeholder="DJI Flip"></div>
+          </div>
+          <div class="row">
+            <div><label for="fl_serial">Aircraft serial number</label><input id="fl_serial" type="text" maxlength="40"></div>
+            <div><label for="fl_ctrl">Controller</label><input id="fl_ctrl" type="text" maxlength="40" placeholder="DJI RC 2"></div>
+          </div>
+          <div class="row">
+            <div><label for="fl_reg">FAA registration number</label><input id="fl_reg" type="text" maxlength="20" placeholder="FA..."></div>
+            <div><label for="fl_exp">Registration expires</label><input id="fl_exp" type="date"></div>
+          </div>
+          <div class="row">
+            <div><label for="fl_rid">Remote ID</label><select id="fl_rid"><option value="">Not set</option><option value="builtin">Built in (standard Remote ID)</option><option value="module">Broadcast module</option><option value="none">None (FRIA only)</option></select></div>
+            <div id="fl_ridSerialWrap"><label for="fl_ridSerial">Module serial number</label><input id="fl_ridSerial" type="text" maxlength="40"></div>
+          </div>
+          <div class="row">
+            <div><label for="fl_weight">Takeoff weight with module (grams)</label><input id="fl_weight" type="number" min="0" max="25000" step="1"></div>
+            <div></div>
+          </div>
+          <div class="btns">
+            <button type="submit" class="primary">Save drone</button>
+            <button type="button" class="ghost" id="fleetCancel">Cancel</button>
+            <button type="button" class="danger" id="fleetDel">Remove</button>
+          </div>
+        </form>
+        <p id="fleetMsg" class="note" role="status" hidden></p>
+      </div>
     </div>
     <div class="row">
       <div><label for="fdate">Planned flight date (blank = right now)</label><input id="fdate" type="date"></div>
@@ -1885,6 +1955,12 @@ a{color:inherit}
     }
     // the airspace row already scores controlled airspace, so it is only named here, not suggested again
     if (a && (a.controlled || a.noLaanc)) s.paper = { i: null, why: (a.noLaanc ? 'This spot needs a DroneZone authorization' : 'This spot needs LAANC' + (a.gridCeil != null ? ' up to ' + a.gridCeil + ' ft' : '')) + '. Airspace already counts it, so pick what you have in hand' };
+    // the drone picked in the fleet list: registration and Remote ID are named on the Rules question
+    const ac = f.aircraft;
+    if (ac) {
+      if (ac.expired) s.paper = { i: pick('paper', 5), why: ac.label + ': FAA registration expired ' + ac.expTxt + '. Renew it in DroneZone before a Part 107 flight' };
+      else s.paper = { i: null, why: (s.paper ? s.paper.why + '. ' : '') + ac.label + ': ' + ac.paperTxt + (s.paper ? '' : '. Pick what you have in hand') };
+    }
     if (f.kpMax != null && f.kpMax >= 5) s.link = { i: pick('link', 3), why: 'Space weather Kp ' + f.kpMax.toFixed(1) + ': GPS may be off' };
     return s;
   }
@@ -2171,6 +2247,7 @@ $('go').onclick = async () => {
     $('warns').innerHTML = last.warnings.map((w) => '<div class="warn' + (/^(Airspace NOT checked|This pin is on a military|Special airspace at this pin)/.test(w) ? ' stop' : '') + '">' + esc(w) + '</div>').join('');
     $('brief').innerHTML = last.page.lines.map(([k, v]) => '<tr><td>' + esc(k) + '</td><td>' + (k === 'Map' && v === last.mapUrl
       ? '<a class="brief-link" href="' + esc(v) + '" target="_blank" rel="noopener">Open the pin in Google Maps</a>' : esc(v)) + '</td></tr>').join('');
+    Fleet.paintRow();
     showLaanc(last.laanc, p);
     pinToUrl(p, opts);
     $('result').hidden = false;
@@ -2280,6 +2357,174 @@ function saveBlob(blob, name) {
   document.body.appendChild(a); a.click(); a.remove();
 }
 
+// ---- company drones: kept only in this browser (localStorage), with a backup file to move it ----
+const Fleet = (() => {
+  const KEY = 'apex.fleet.v1';
+  const F = ['name', 'model', 'serial', 'faaReg', 'faaExp', 'rid', 'ridSerial', 'weight', 'controller'];
+  const RID = { builtin: 'Remote ID built in', module: 'Remote ID module', none: 'No Remote ID (FRIA only)' };
+  const seed = () => ({ v: 1, sel: 'flip', drones: [{ id: 'flip', name: 'DJI Flip', model: 'DJI Flip', serial: '', faaReg: '', faaExp: '', rid: 'module', ridSerial: '', weight: '', controller: 'DJI RC 2' }] });
+  const newId = () => 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  function clean(j) {
+    const out = { v: 1, sel: null, drones: [] };
+    for (const d of (j && Array.isArray(j.drones) ? j.drones : []).slice(0, 50)) {
+      if (!d || typeof d !== 'object') continue;
+      const x = { id: typeof d.id === 'string' && /^[\w-]{1,40}$/.test(d.id) ? d.id : newId() };
+      for (const k of F) x[k] = d[k] == null ? '' : String(d[k]).trim().slice(0, 40);
+      if (!RID[x.rid]) x.rid = '';
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(x.faaExp)) x.faaExp = '';
+      if (x.weight && !(+x.weight > 0)) x.weight = '';
+      x.faaReg = x.faaReg.toUpperCase();
+      if (!x.name && !x.model) continue;
+      if (out.drones.some((y) => y.id === x.id)) x.id = newId();
+      out.drones.push(x);
+    }
+    out.sel = j && out.drones.some((d) => d.id === j.sel) ? j.sel : null;
+    return out;
+  }
+  let st;
+  try { const raw = localStorage.getItem(KEY); st = raw ? clean(JSON.parse(raw)) : seed(); } catch (e) { st = seed(); }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); return true; } catch (e) { return false; } }
+  save();
+  const cur = () => st.drones.find((d) => d.id === st.sel) || null;
+  const label = (d) => d.name || d.model;
+  const fullName = (d) => d.name && d.model && d.name.toLowerCase().indexOf(d.model.toLowerCase()) < 0 ? d.name + ' (' + d.model + ')' : label(d);
+  const usDate = (iso) => { const [y, m, dd] = iso.split('-'); return +m + '/' + +dd + '/' + y; };
+  // registration status on the planned flight day (or today)
+  function regState(d) {
+    if (!d.faaExp) return null;
+    const fd = $('fdate').value || new Date().toLocaleDateString('en-CA');
+    const days = Math.round((Date.parse(d.faaExp) - Date.parse(fd)) / 864e5);
+    return { days: days, expired: days < 0, soon: days >= 0 && days <= 60 };
+  }
+  function ridTxt(d) {
+    if (!d.rid) return 'Remote ID not set';
+    if (d.rid === 'module') return RID.module + (d.ridSerial ? ' S/N ' + d.ridSerial : ' (serial not entered)');
+    return RID[d.rid];
+  }
+  // one line for the PDFs
+  function line() {
+    const d = cur(); if (!d) return null;
+    const r = regState(d);
+    return [fullName(d), d.serial ? 'S/N ' + d.serial : '',
+      d.faaReg ? 'FAA reg ' + d.faaReg + (d.faaExp ? (r && r.expired ? ' (EXPIRED ' : ' (expires ') + usDate(d.faaExp) + ')' : '') : 'FAA registration not entered',
+      ridTxt(d), d.weight ? d.weight + ' g' : '', d.controller ? 'controller ' + d.controller : ''].filter(Boolean).join(', ');
+  }
+  function fra() {
+    const d = cur(); if (!d) return {};
+    const t = { FRA_Aircraft: d.model || d.name };
+    if (d.faaReg) t.FRA_FaaRegNo = d.faaReg;
+    return t;
+  }
+  function facts() {
+    const d = cur(); if (!d) return null;
+    const r = regState(d);
+    return { label: label(d), expired: !!(r && r.expired), expTxt: d.faaExp ? usDate(d.faaExp) : '',
+      paperTxt: [d.faaReg ? 'FAA reg ' + d.faaReg + (d.faaExp ? ' to ' + usDate(d.faaExp) : '') : 'no FAA registration saved', ridTxt(d)].join(', ') };
+  }
+  function sumHtml() {
+    const d = cur();
+    if (!d) return st.drones.length ? 'No aircraft picked. The sheets leave the aircraft blank.' : 'No drones saved yet. Tap Edit drones to add one.';
+    const r = regState(d), bits = [];
+    if (d.faaReg) bits.push('FAA reg ' + esc(d.faaReg));
+    else bits.push('<span class="warnt">FAA registration not entered</span>');
+    if (r && r.expired) bits.push('<span class="bad">registration expired ' + esc(usDate(d.faaExp)) + '</span>');
+    else if (r && r.soon) bits.push('<span class="warnt">registration expires ' + esc(usDate(d.faaExp)) + '</span>');
+    else if (d.faaExp) bits.push('expires ' + esc(usDate(d.faaExp)));
+    const rt = ridTxt(d);
+    bits.push(d.rid === 'none' || !d.rid || (d.rid === 'module' && !d.ridSerial) ? '<span class="warnt">' + esc(rt) + '</span>' : esc(rt));
+    if (d.weight) bits.push(esc(d.weight) + ' g');
+    if (d.controller) bits.push(esc(d.controller));
+    return bits.join(' · ');
+  }
+  function paintRow() {
+    const tb = $('brief'); if (!tb || !last) return;
+    const old = $('droneRow'); if (old) old.remove();
+    const ac = line(); if (!ac) return;
+    const tr = document.createElement('tr'); tr.id = 'droneRow';
+    tr.innerHTML = '<td>Aircraft</td><td>' + esc(ac) + '</td>';
+    const rows = tb.querySelectorAll('tr');
+    tb.insertBefore(tr, rows.length > 1 ? rows[1] : null);
+  }
+  function paint() {
+    const sel = $('drone');
+    sel.innerHTML = '<option value="">' + (st.drones.length ? 'No aircraft picked' : 'No drones saved yet') + '</option>' +
+      st.drones.map((d) => '<option value="' + esc(d.id) + '"' + (d.id === st.sel ? ' selected' : '') + '>' + esc(fullName(d)) + '</option>').join('');
+    $('droneSum').innerHTML = sumHtml();
+    $('fleetList').innerHTML = st.drones.length ? st.drones.map((d) => '<div class="fl-item"><div><b>' + esc(fullName(d)) + '</b><span>' +
+      esc([d.faaReg ? 'FAA ' + d.faaReg : 'No FAA number yet', d.serial ? 'S/N ' + d.serial : 'no serial yet', d.rid ? RID[d.rid] : ''].filter(Boolean).join(' · ')) +
+      '</span></div><button type="button" class="ghost" data-edit="' + esc(d.id) + '">Edit</button></div>').join('') : '<p class="note">No drones saved.</p>';
+    paintRow();
+    if (last && !$('risk').hidden) Risk.refresh();
+  }
+  function msg(t) { const m = $('fleetMsg'); m.textContent = t || ''; m.hidden = !t; }
+  let editing = null;
+  function openForm(d) {
+    editing = d ? d.id : null;
+    $('fleetFormTitle').textContent = d ? 'Edit ' + label(d) : 'Add a drone';
+    const v = d || {};
+    $('fl_name').value = v.name || ''; $('fl_model').value = v.model || ''; $('fl_serial').value = v.serial || ''; $('fl_ctrl').value = v.controller || '';
+    $('fl_reg').value = v.faaReg || ''; $('fl_exp').value = v.faaExp || ''; $('fl_rid').value = v.rid || ''; $('fl_ridSerial').value = v.ridSerial || ''; $('fl_weight').value = v.weight || '';
+    $('fl_ridSerialWrap').hidden = $('fl_rid').value !== 'module';
+    $('fleetDel').hidden = !d;
+    $('fleetMain').hidden = true; $('fleetForm').hidden = false; msg('');
+    $('fl_name').focus();
+  }
+  function closeForm() { editing = null; $('fleetForm').hidden = true; $('fleetMain').hidden = false; }
+  $('fl_rid').onchange = () => { $('fl_ridSerialWrap').hidden = $('fl_rid').value !== 'module'; };
+  $('fleetForm').onsubmit = (e) => {
+    e.preventDefault();
+    const x = { id: editing || newId(), name: $('fl_name').value, model: $('fl_model').value, serial: $('fl_serial').value, controller: $('fl_ctrl').value,
+      faaReg: $('fl_reg').value, faaExp: $('fl_exp').value, rid: $('fl_rid').value, ridSerial: $('fl_rid').value === 'module' ? $('fl_ridSerial').value : '', weight: $('fl_weight').value };
+    const c = clean({ drones: [x] }).drones[0];
+    if (!c) { msg('Give the drone a name or a make and model.'); return; }
+    c.id = x.id;
+    const i = st.drones.findIndex((d) => d.id === c.id);
+    if (i >= 0) st.drones[i] = c; else st.drones.push(c);
+    st.sel = c.id;
+    closeForm(); paint();
+    msg(save() ? 'Saved ' + label(c) + ' on this device.' : 'Could not save on this device (private browsing?). It works until you close the page.');
+  };
+  $('fleetCancel').onclick = () => { closeForm(); msg(''); };
+  $('fleetDel').onclick = () => {
+    const d = st.drones.find((y) => y.id === editing); if (!d) return closeForm();
+    if ($('fleetDel').dataset.sure !== editing) { $('fleetDel').dataset.sure = editing; $('fleetDel').textContent = 'Tap again to remove ' + label(d); return; }
+    st.drones = st.drones.filter((y) => y.id !== editing);
+    if (st.sel === editing) st.sel = null;
+    delete $('fleetDel').dataset.sure; $('fleetDel').textContent = 'Remove';
+    closeForm(); save(); paint(); msg('Removed ' + label(d) + '.');
+  };
+  $('fleetList').onclick = (e) => { const b = e.target.closest('[data-edit]'); if (b) { delete $('fleetDel').dataset.sure; $('fleetDel').textContent = 'Remove'; openForm(st.drones.find((d) => d.id === b.dataset.edit)); } };
+  $('fleetAdd').onclick = () => openForm(null);
+  const toggle = (open) => { $('fleetBox').hidden = !open; $('fleetEdit').setAttribute('aria-expanded', String(open)); $('fleetEdit').textContent = open ? 'Close' : 'Edit drones'; if (!open) { closeForm(); msg(''); } };
+  $('fleetEdit').onclick = () => toggle($('fleetBox').hidden);
+  $('fleetDone').onclick = () => toggle(false);
+  $('drone').onchange = () => { st.sel = $('drone').value || null; save(); paint(); };
+  $('fdate').addEventListener('change', () => paint());
+  $('fleetExport').onclick = async () => {
+    const name = 'Apex_Vector_Drones_' + new Date().toLocaleDateString('en-CA') + '.json';
+    const blob = new Blob([JSON.stringify({ app: 'Apex Site Brief', saved: new Date().toISOString(), v: 1, sel: st.sel, drones: st.drones }, null, 2)], { type: 'application/json' });
+    if (IN_APP) { msg('This in-app browser can\'t save files. Open the page in Safari or Chrome to save the backup.'); return; }
+    const file = (typeof File === 'function') ? new File([blob], name, { type: 'application/json' }) : null;
+    if (IS_IOS && file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: name }); msg('Backup ready. Keep it in Files or your Apex Vector folder.'); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    saveBlob(blob, name);
+    msg('Saving ' + name + '. Keep it with your Apex Vector files. It holds your serial and FAA numbers.');
+  };
+  $('fleetImport').onchange = async (ev) => {
+    const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
+    try {
+      if (f.size > 200000) throw new Error('too big');
+      const c = clean(JSON.parse(await f.text()));
+      if (!c.drones.length) { msg('That file has no drones in it, so nothing changed.'); return; }
+      st = c; if (!st.sel) st.sel = st.drones[0].id;
+      save(); closeForm(); paint();
+      msg('Loaded ' + c.drones.length + ' drone' + (c.drones.length === 1 ? '' : 's') + ' from ' + f.name + '. This replaced the list on this device.');
+    } catch (e) { msg('That file isn\'t a drone backup from this page, so nothing changed.'); }
+  };
+  return { paint, paintRow, line, fra, facts, cur };
+})();
+
 // ---- flight risk check (screen side) ----
 const Risk = (() => {
   const R = window.RiskCheck, st = { ans: {}, src: {}, why: {}, pin: null, when: null };
@@ -2329,7 +2574,7 @@ const Risk = (() => {
   });
   function refresh() {
     if (!last) return;
-    const f = last.riskFacts || {}, key = f.lat != null ? f.lat.toFixed(5) + ',' + f.lon.toFixed(5) : null;
+    const f = Object.assign({}, last.riskFacts || {}, { aircraft: Fleet.facts() }), key = f.lat != null ? f.lat.toFixed(5) + ',' + f.lon.toFixed(5) : null;
     const moved = key !== st.pin; st.pin = key;
     const sug = R.suggest(f);
     for (const q of R.Q) {
@@ -2356,7 +2601,11 @@ const Risk = (() => {
     fields() { return has() ? R.fraFields(sc()) : {}; },
     summary() { return has() ? R.summary(sc()) : null; },
     short() { const s = sc(); return s.L.word + ', ' + s.total + ' pts' + (s.complete ? '' : ' so far'); },
-    page() { return R.page(st.ans, st.src, meta()); },
+    page() {
+      const pg = R.page(st.ans, st.src, meta()), ac = Fleet.line();
+      if (ac) { const i = pg.lines.findIndex((l) => l[0] === 'Site'); pg.lines.splice(i >= 0 ? i + 1 : 1, 0, ['Aircraft', ac]); }
+      return pg;
+    },
     clear() {
       for (const q of R.Q) if (q.kind === 'you' && !q.remember) { delete st.ans[q.id]; delete st.src[q.id]; }
       for (const q of R.Q) if (q.kind !== 'you' && st.src[q.id] === 'you') delete st.src[q.id];
@@ -2367,18 +2616,21 @@ const Risk = (() => {
 try { $('riskPic').value = localStorage.getItem('apex.risk.pic') || 'Travis Cloke'; } catch (e) { $('riskPic').value = 'Travis Cloke'; }
 $('riskPic').addEventListener('input', () => { try { localStorage.setItem('apex.risk.pic', $('riskPic').value); } catch (e) {} });
 $('riskClear').onclick = () => Risk.clear();
+Fleet.paint();
 $('riskJump').onclick = (e) => { e.preventDefault(); $('risk').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 // risk answers on the Flight-Day Risk Assessment: matrix scores, a line in the notes, and a page of every answer
 function fraText() {
-  const t = Object.assign({}, last.fra, Risk.fields());
+  const t = Object.assign({}, last.fra, Risk.fields(), Fleet.fra());
   const sm = Risk.summary();
   if (sm) { const k = Risk.short(); t.FRA_Notes = (last.fra.FRA_Notes ? last.fra.FRA_Notes + ' ' : '') + 'Risk check ' + k + '; every answer on the last page.'; }
   return t;
 }
 const FRA_EXTRA = () => (Risk.has() ? { page: Risk.page() } : {});
 function ssPage() {
-  const sm = Risk.summary();
-  return sm ? Object.assign({}, last.page, { lines: last.page.lines.concat([['Risk check', sm + '. Every answer is in the Risk Assessment PDF.']]) }) : last.page;
+  const sm = Risk.summary(), ac = Fleet.line(), add = [];
+  if (ac) add.push(['Aircraft', ac]);
+  if (sm) add.push(['Risk check', sm + '. Every answer is in the Risk Assessment PDF.']);
+  return add.length ? Object.assign({}, last.page, { lines: last.page.lines.concat(add) }) : last.page;
 }
 async function download(kind, helpEl) {
   if (!last) return;

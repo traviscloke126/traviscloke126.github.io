@@ -742,7 +742,7 @@ a{color:inherit}
 .rq{border:0;margin:12px 0 0;padding:0;min-width:0}
 .rq legend{font-weight:650;font-size:15px;padding:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .rtag{font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted);letter-spacing:.02em}
-.rtag.auto{border-color:color-mix(in srgb,var(--gold) 60%,transparent);color:var(--gold)}
+.rtag.auto,.rtag.fleet{border-color:color-mix(in srgb,var(--gold) 60%,transparent);color:var(--gold)}
 .rtag.map{border-color:color-mix(in srgb,var(--warn) 60%,transparent);color:var(--warn)}
 .rtag.you{border-color:color-mix(in srgb,var(--ok) 60%,transparent);color:var(--ok)}
 .rwhy{margin:3px 0 0;font-size:13px;color:var(--muted)}
@@ -1958,7 +1958,7 @@ select{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:8
     // the drone picked in the fleet list: registration and Remote ID are named on the Rules question
     const ac = f.aircraft;
     if (ac) {
-      if (ac.expired) s.paper = { i: pick('paper', 5), why: ac.label + ': FAA registration expired ' + ac.expTxt + '. Renew it in DroneZone before a Part 107 flight' };
+      if (ac.expired) s.paper = { i: pick('paper', 5), src: 'fleet', why: ac.label + ': FAA registration expired ' + ac.expTxt + '. Renew it in DroneZone before a Part 107 flight' };
       else s.paper = { i: null, why: (s.paper ? s.paper.why + '. ' : '') + ac.label + ': ' + ac.paperTxt + (s.paper ? '' : '. Pick what you have in hand') };
     }
     if (f.kpMax != null && f.kpMax >= 5) s.link = { i: pick('link', 3), why: 'Space weather Kp ' + f.kpMax.toFixed(1) + ': GPS may be off' };
@@ -2010,7 +2010,7 @@ select{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:8
   function page(answers, src, meta) {
     const sc = score(answers);
     meta = meta || {};
-    const how = { auto: 'from the brief', map: 'suggested from the map', you: '' };
+    const how = { auto: 'from the brief', map: 'suggested from the map', fleet: 'from the drone list', you: '' };
     const lines = [['Answered', (meta.when || '') + (meta.pilot ? ', pilot in command ' + meta.pilot : ', pilot in command not entered')]];
     if (meta.site) lines.push(['Site', meta.site]);
     lines.push(['Reading', (sc.complete ? '' : 'Not finished: ' + (sc.left.length ? sc.left.length + ' not answered' : '') + (sc.left.length && sc.pending.length ? ', ' : '') + (sc.pending.length ? sc.pending.length + ' to check on site' : '') + '. So far: ') +
@@ -2530,8 +2530,8 @@ const Risk = (() => {
   const R = window.RiskCheck, st = { ans: {}, src: {}, why: {}, pin: null, when: null };
   const KEEP = 'dsb.risk.hours';
   try { const h = localStorage.getItem(KEEP); if (h != null && R.QI.hours.opts[+h]) { st.ans.hours = +h; st.src.hours = 'you'; } } catch (e) {}
-  const TAG = { auto: 'From the brief', map: 'Suggested from the map', you: 'Your answer', changed: 'Changed by you' };
-  const tagOf = (q) => st.ans[q.id] == null ? '' : st.src[q.id] === 'you' ? (q.kind !== 'you' && st.why[q.id] ? 'changed' : '') : q.kind;
+  const TAG = { auto: 'From the brief', map: 'Suggested from the map', fleet: 'From your drone list', you: 'Your answer', changed: 'Changed by you' };
+  const tagOf = (q) => st.ans[q.id] == null ? '' : st.src[q.id] === 'you' ? (q.kind !== 'you' && st.why[q.id] ? 'changed' : '') : (st.src[q.id] || q.kind);
   function sc() { return R.score(st.ans); }
   function qHtml(q) {
     const tg = tagOf(q), why = st.src[q.id] !== 'you' && st.why[q.id] ? st.why[q.id] : (q.kind !== 'you' && st.ans[q.id] == null ? (q.id === 'vis' ? 'The forecast has no visibility for that time. Pick one yourself, and check it on the day.' : q.kind === 'auto' ? 'Not in the brief this time. Pick one yourself.' : q.id === 'paper' ? 'Your certificate, registration, Remote ID and the landowner\'s OK: pick one yourself.' : 'Nothing mapped to suggest. Pick one yourself.') : '');
@@ -2581,7 +2581,7 @@ const Risk = (() => {
       if (moved && q.sec === 'flight' && q.kind === 'you') { delete st.ans[q.id]; delete st.src[q.id]; }
       if (q.kind === 'you') continue;
       if (st.src[q.id] === 'you' && !moved) continue;
-      if (sug[q.id]) { if (sug[q.id].i != null) { st.ans[q.id] = sug[q.id].i; st.src[q.id] = q.kind; } else { delete st.ans[q.id]; delete st.src[q.id]; } st.why[q.id] = sug[q.id].why; }
+      if (sug[q.id]) { if (sug[q.id].i != null) { st.ans[q.id] = sug[q.id].i; st.src[q.id] = sug[q.id].src || q.kind; } else { delete st.ans[q.id]; delete st.src[q.id]; } st.why[q.id] = sug[q.id].why; }
       else { delete st.ans[q.id]; delete st.src[q.id]; delete st.why[q.id]; }
     }
     $('risk').hidden = false;

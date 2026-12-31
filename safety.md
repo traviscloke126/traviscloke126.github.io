@@ -81,7 +81,7 @@ Clear signs and gear make the boundaries obvious to everyone, from your crew to 
   <div style="flex: 1; min-width: 250px; border: 1px solid #e1e4e8; padding: 15px; border-radius: 6px; background-color: #f6f8fa;">
     <h4 style="margin-top: 0; color: #24292e;">🦺 Pilot Identification</h4>
     <img src="/assets/images/Apex_Vector_Safety_Vest.jpg" alt="Apex Vector pilot safety vest" style="width: 100%; border-radius: 4px; border: 1px solid #ddd; margin-bottom: 10px;">
-    <p style="font-size: 0.9em; line-height: 1.4; color: #586069; margin-bottom: 0;">An ANSI Class 3 high-visibility vest, so the pilot is easy to spot on a busy site and people know not to walk up mid-flight.</p>
+    <p style="font-size: 0.9em; line-height: 1.4; color: #586069; margin-bottom: 0;">An ANSI Class 2 high-visibility vest, so the pilot is easy to spot on a busy site and people know not to walk up mid-flight.</p>
   </div>
 
   <div style="flex: 1; min-width: 250px; border: 1px solid #e1e4e8; padding: 15px; border-radius: 6px; background-color: #f6f8fa;">

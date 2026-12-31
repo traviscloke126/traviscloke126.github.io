@@ -73,7 +73,7 @@ Anyone can say they fly drones. Here's the footage. Each project below shows the
 </section>
 {% endfor %}
 
-<p style="margin-top: 30px;">Want footage like this of your farm, property, or business? <a href="#" class="trigger-quote-modal">Ask for a quote</a> and I'll plan the flight with you.</p>
+<p style="margin-top: 30px;">Want footage like this of your farm, property, or business? <a href="#" class="trigger-quote-modal" style="color: var(--accent-amber);">Ask for a quote</a> and I'll plan the flight with you.</p>
 
 <script>
 (function () {

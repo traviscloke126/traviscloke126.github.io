@@ -1,0 +1,21 @@
+{% comment %}
+  ONE VIDEO SLOT for the Proof of Work page.
+  Params: id (YouTube video ID, or empty for a placeholder), label, note, title
+  Nothing loads from YouTube until the visitor taps play (keeps the page light on a
+  weak phone signal, and no YouTube cookies are set unless someone chooses to watch).
+{% endcomment %}
+<figure class="wv">
+  <figcaption class="wv-label">{{ include.label }}</figcaption>
+  {% if include.id and include.id != "" %}
+  <button type="button" class="wv-frame wv-play" data-yt="{{ include.id }}" aria-label="Play video: {{ include.title }} ({{ include.label }})">
+    <img src="https://i.ytimg.com/vi/{{ include.id }}/hqdefault.jpg" alt="" loading="lazy">
+    <span class="wv-btn" aria-hidden="true">&#9654;</span>
+  </button>
+  {% else %}
+  <div class="wv-frame wv-empty">
+    <span class="wv-empty-icon" aria-hidden="true">&#9654;</span>
+    <span class="wv-empty-text">{{ include.label }} goes here</span>
+  </div>
+  {% endif %}
+  {% if include.note %}<p class="wv-note">{{ include.note }}</p>{% endif %}
+</figure>

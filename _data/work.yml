@@ -1,0 +1,23 @@
+# PROOF OF WORK projects, newest first. Each one shows on /work.html.
+# Leave a value empty ("") and the page shows a marked placeholder in its spot.
+#
+# Videos: put the YouTube video ID (the part after "watch?v=" or "youtu.be/")
+# in raw_youtube / edit_youtube. Nothing loads from YouTube until a visitor taps play.
+#
+# Photos: before and after must be the same size and crop (export both from the same shot).
+- title: "Veterans Memorial & Salt Discovery Well"
+  location: "Hutchinson, Kansas"
+  date: "January 2027"
+  drone: "DJI Flip"
+  deliverable: "4K video, edited in DaVinci Resolve"
+  summary: "Showcase flight over two Hutchinson landmarks. The raw clip is straight off the drone with no changes. The edit is the finished video a client would get."
+  edit_notes: "Color corrected, steadied, trimmed to the best passes, and exported in 4K."
+  raw_youtube: ""
+  edit_youtube: ""
+  photos:
+    - before: ""
+      after: ""
+      caption: "Photo caption goes here."
+    - before: ""
+      after: ""
+      caption: "Photo caption goes here."
